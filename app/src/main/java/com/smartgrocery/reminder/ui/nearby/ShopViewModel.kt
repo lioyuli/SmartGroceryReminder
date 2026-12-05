@@ -174,7 +174,7 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
             val result = shopRepo.refreshNearbyShopsIfNeeded(coords.first, coords.second, forceRefresh)
             result.onSuccess { count ->
                 _statusMessage.value = if (count > 0) {
-                    "Found $count nearby shops from OpenStreetMap."
+                    "Found $count nearby shops."
                 } else {
                     "Nearby shops are up to date."
                 }

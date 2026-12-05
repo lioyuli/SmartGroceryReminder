@@ -44,8 +44,10 @@ class GeofenceBroadcastReceiver : BroadcastReceiver() {
                     val shop = shopRepo.getShopById(shopId) ?: continue
 
                     val matchingItems = ShopMatcher.matchItemsForShop(
+                        shopName = shop.name,
                         shopCategories = shop.shopCategories,
-                        unpurchasedItems = unpurchasedItems
+                        unpurchasedItems = unpurchasedItems,
+                        includeMuted = false
                     )
                     if (matchingItems.isEmpty()) continue
 

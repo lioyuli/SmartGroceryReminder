@@ -117,7 +117,9 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
         quantity: String,
         notes: String,
         productCategory: String,
-        shopCategories: List<String>
+        shopCategories: List<String>,
+        shopNames: List<String> = emptyList(),
+        notifyEnabled: Boolean = true
     ) {
         val listId = _selectedListId.value ?: return
         if (name.isBlank()) return
@@ -133,6 +135,8 @@ class GroceryViewModel(application: Application) : AndroidViewModel(application)
                     notes = notes.trim(),
                     productCategory = productCategory,
                     shopCategories = shopCategories.ifEmpty { listOf("Supermarket") },
+                    shopNames = shopNames.map { it.trim() }.filter { it.isNotEmpty() }.distinct(),
+                    notifyEnabled = notifyEnabled,
                     isPurchased = existingPurchased,
                     createdAt = existingCreatedAt
                 )

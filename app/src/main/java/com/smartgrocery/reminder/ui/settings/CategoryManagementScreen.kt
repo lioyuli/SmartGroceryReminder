@@ -67,7 +67,11 @@ fun CategoryManagementScreen(
     var ruleShopCategories by remember { mutableStateOf(listOf("Supermarket")) }
 
     val matchedTestItems = remember(selectedTestShopCategory, unpurchasedItems) {
-        ShopMatcher.matchItemsForShop(listOf(selectedTestShopCategory), unpurchasedItems)
+        ShopMatcher.matchItemsForShop(
+            shopName = "",
+            shopCategories = listOf(selectedTestShopCategory),
+            unpurchasedItems = unpurchasedItems
+        )
     }
 
     Scaffold(

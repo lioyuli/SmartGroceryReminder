@@ -32,6 +32,10 @@ data class GroceryItemEntity(
     val notes: String = "",
     val productCategory: String = "Food",
     val shopCategories: List<String> = listOf("Supermarket"),
+    /** Exact shop names (e.g. custom shops) the user wants to be reminded at. */
+    val shopNames: List<String> = emptyList(),
+    /** When false the item is never included in a shop reminder, but still shows as a match in the app. */
+    val notifyEnabled: Boolean = true,
     val isPurchased: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 )

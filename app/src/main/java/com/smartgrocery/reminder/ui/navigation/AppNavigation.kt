@@ -157,6 +157,7 @@ fun AppNavigation(
             composable(ROUTE_ADD_EDIT_ITEM) {
                 AddEditItemScreen(
                     viewModel = groceryViewModel,
+                    shopViewModel = shopViewModel,
                     onNavigateBack = { navController.popBackStack() }
                 )
             }

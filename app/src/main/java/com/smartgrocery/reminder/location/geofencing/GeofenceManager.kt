@@ -77,7 +77,12 @@ object GeofenceManager {
 
         // Prioritize shops that match at least 1 item on the user's current list
         val matchingShops = shops.filter { shop ->
-            ShopMatcher.matchItemsForShop(shop.shopCategories, unpurchasedItems).isNotEmpty()
+            ShopMatcher.matchItemsForShop(
+                shopName = shop.name,
+                shopCategories = shop.shopCategories,
+                unpurchasedItems = unpurchasedItems,
+                includeMuted = false
+            ).isNotEmpty()
         }
 
         if (matchingShops.isEmpty()) {

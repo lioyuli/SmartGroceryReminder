@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.Button
@@ -33,6 +34,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smartgrocery.reminder.data.database.ShopEntity
 import com.smartgrocery.reminder.data.models.ShopMatcher
@@ -125,16 +128,19 @@ fun NearbyShopsScreen(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
                     text = "Nearby & Favourites",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
 
-                OutlinedButton(
+                FilledTonalIconButton(
                     onClick = {
                         if (GeofenceManager.hasForegroundLocationPermission(context)) {
                             shopViewModel.refreshLocationAndShops(forceRefresh = true)
@@ -148,16 +154,18 @@ fun NearbyShopsScreen(
                         }
                     },
                     enabled = !isRefreshing,
-                    shape = RoundedCornerShape(12.dp)
+                    modifier = Modifier.size(40.dp)
                 ) {
                     if (isRefreshing) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp
                         )
                     } else {
-                        Icon(Icons.Default.Refresh, contentDescription = null)
-                        Text(" Refresh", modifier = Modifier.padding(start = 4.dp))
+                        Icon(
+                            imageVector = Icons.Default.Refresh,
+                            contentDescription = "Refresh nearby shops"
+                        )
                     }
                 }
             }
@@ -250,7 +258,11 @@ fun NearbyShopsScreen(
                         } else {
                             null
                         }
-                        val matchingItems = ShopMatcher.matchItemsForShop(shop.shopCategories, unpurchasedItems)
+                        val matchingItems = ShopMatcher.matchItemsForShop(
+                            shopName = shop.name,
+                            shopCategories = shop.shopCategories,
+                            unpurchasedItems = unpurchasedItems
+                        )
                         ShopCard(
                             shop = shop,
                             distanceMeters = distance,
@@ -271,6 +283,11 @@ fun NearbyShopsScreen(
                                     context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
                                 }
                             },
+                            onGoogleSearch = {
+                                val query = listOf(shop.name, shop.address).filter { it.isNotBlank() }.joinToString(" ")
+                                val searchUri = Uri.parse("https://www.google.com/search?q=${Uri.encode(query)}")
+                                context.startActivity(Intent(Intent.ACTION_VIEW, searchUri))
+                            },
                             onDelete = { shopViewModel.deleteShop(shop) }
                         )
                     }
@@ -289,6 +306,7 @@ private fun ShopCard(
     onToggleFavourite: () -> Unit,
     onEdit: () -> Unit,
     onOpenInMap: () -> Unit,
+    onGoogleSearch: () -> Unit,
     onDelete: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -313,7 +331,7 @@ private fun ShopCard(
                     )
                     val distText = distanceMeters?.let {
                         if (it < 1000f) "${it.roundToInt()} m away" else String.format("%.1f km away", it / 1000f)
-                    } ?: if (shop.isManual) "Manual shop" else "Saved shop"
+                    } ?: if (shop.isManual) "Your custom shop" else "Found nearby"
 
                     Text(
                         text = if (shop.address.isNotBlank()) "$distText • ${shop.address}" else distText,
@@ -397,10 +415,15 @@ private fun ShopCard(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = onOpenInMap, shape = RoundedCornerShape(10.dp)) {
-                                Icon(Icons.Default.Map, contentDescription = null)
-                                Text(" Open in Map", modifier = Modifier.padding(start = 4.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            FilledTonalIconButton(onClick = onOpenInMap) {
+                                Icon(Icons.Default.Map, contentDescription = "Open in Map")
+                            }
+                            FilledTonalIconButton(onClick = onGoogleSearch) {
+                                Icon(Icons.Default.Search, contentDescription = "Search on Google")
                             }
                             OutlinedButton(onClick = onEdit, shape = RoundedCornerShape(10.dp)) {
                                 Text(if (shop.isManual) "Edit Custom" else "Save Custom")

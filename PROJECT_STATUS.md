@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-05  
 **Current Status:** **Phases 1–6 Complete & Verified** → Ready for **Phase 7 (Real-World Testing & Optimisation)**  
-**Environment:** Windows 11 (16 GB RAM), Android Studio (AGP 8.13.2 / Gradle 8.14.8), Tested on Xiaomi 11T  
+**Environment:** Windows 11 (16 GB RAM), Android Studio (AGP 8.13.2 / Gradle 8.14.8), Tested on Xiaomi 11T and Vivo X90 Pro+  
 **Package / Application ID:** `com.smartgrocery.reminder`  
 **Minimum SDK:** API 26 (Android 8.0) | **Target / Compile SDK:** API 35  
 
@@ -25,9 +25,22 @@
 
 ---
 
-## 2. Locked-In Architecture & Key Decisions
+## 2. Phase 7 Progress Log (UI Polish)
 
-- **Offline-First Local Storage:** Room Database (`smart_grocery_db`, version 2 with `MIGRATION_1_2` to preserve user data across upgrades) + `SharedPreferences` (`AppPreferences`). No backend or user login required for v1.0.
+| Date | Change | File |
+| :--- | :--- | :--- |
+| 2026-12-05 | Map & Google Search converted to compact `FilledTonalIconButton`s in the expanded shop card, freeing space for **Save Custom / Edit Custom** | `ui/nearby/NearbyShopsScreen.kt` |
+| 2026-12-05 | Refresh button converted to a fixed `40.dp` `FilledTonalIconButton` (icon ⇄ `20.dp` spinner, no text), matching the Map/Search icon buttons and freeing header width. Title kept `weight(1f)` + `maxLines = 1` ellipsis so no device can squeeze or reflow the button | `ui/nearby/NearbyShopsScreen.kt` |
+| 2026-12-05 | Nearby shop cards: fallback subtitle changed from "Saved shop"/"Manual shop" to **"Found nearby"** / **"Your custom shop"**. The old wording wrongly implied the user saved OSM shops; the label only appears when no distance is known yet | `ui/nearby/NearbyShopsScreen.kt` |
+| 2026-12-05 | **+ Add new shop** inside the Choose-shops picker: quick form (name, address, Use GPS, Find location via Photon/Geocoder, lat/lng, favourite) saves a manual shop without leaving the item form; the new shop is auto-selected for the item and inherits the item's shop categories. Picker labels now distinguish **Your custom shop** from **Found nearby** (OSM shops auto-cached by the app) instead of the ambiguous "Saved shop" | `AddEditItemScreen.kt` |
+| 2026-12-05 | Per-item **Do not notify** card (Room `notifyEnabled`, DB v3). Muted items keep their shop choices and still show as matches in Nearby, but are excluded from notification item lists and from geofence priority selection (`includeMuted = false`) | `Entities.kt`, `AppDatabase.kt`, `ShopMatcher.kt`, `AddEditItemScreen.kt`, `GeofenceManager.kt`, `GeofenceBroadcastReceiver.kt` |
+| 2026-12-05 | **Specific shops** picker in the item form (Room `shopNames`, DB v3): any saved shop (custom, favourite, or OSM) can be selected. Picker always lists **favourites first**, then custom shops, then the rest alphabetically, and each row has a **tappable star** (40dp target) to favourite/unfavourite without leaving the picker; the row never jumps — order is snapshotted when the picker opens and only re-sorts on reopen; `ShopMatcher` matches shops by exact name (case-insensitive) in addition to category. Muted indicator and shop chips shown on grocery list cards | `ShopMatcher.kt`, `AddEditItemScreen.kt`, `GroceryListScreen.kt`, `AppNavigation.kt` |
+
+---
+
+## 3. Locked-In Architecture & Key Decisions
+
+- **Offline-First Local Storage:** Room Database (`smart_grocery_db`, version 3 with `MIGRATION_1_2` + `MIGRATION_2_3` to preserve user data across upgrades) + `SharedPreferences` (`AppPreferences`). No backend or user login required for v1.0.
 - **UI & Theme:** Jetpack Compose + Material 3 Light & Dark Themes (Forest Green `#1B5E20` / Soft Mint Green `#A5D6A7`), user-selectable **Appearance** in Settings (**Phone Default**, **Light**, **Dark**), and 4-tab bottom navigation (`Home`, `Lists`, `Nearby`, `Settings`).
 - **Shop Discovery:** Free OpenStreetMap Overpass API (`overpass-api.de`, `overpass.kumi.systems`, `maps.mail.ru`) using fast exact-tag queries (4 km), with automatic fallback to Photon (`photon.komoot.io`, `limit=25`). Results are strictly filtered within **10 km** and cached locally for 24h / 2 km.
 - **Geofencing Strategy:** Maximum **25 active geofences** (well below Android's 100 limit), prioritized by **Favourite shops first**, then **closest shops** that match at least 1 unpurchased grocery item. `WorkManager` refreshes the shop list/geofences every 6 hours.
@@ -36,7 +49,7 @@
 
 ---
 
-## 3. Project File Structure
+## 4. Project File Structure
 
 ```text
 SmartGroceryReminder/app/src/main/
@@ -91,7 +104,7 @@ SmartGroceryReminder/app/src/main/
 
 ---
 
-## 4. How to Continue in a New Chat
+## 5. How to Continue in a New Chat
 
 To continue in a new chat, share this file (`PROJECT_STATUS.md`) and say:
 > *"We are at **Phase 7: Real-World Testing & Optimisation** of `SmartGroceryReminder`. Please guide me through testing background geofence notifications on my Xiaomi 11T (including battery settings), and then move to Phase 8 (Privacy Policy & Store Assets) and Phase 9 (Google Play Publication)."*

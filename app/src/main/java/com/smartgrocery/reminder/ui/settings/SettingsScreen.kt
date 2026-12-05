@@ -4,17 +4,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,9 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.smartgrocery.reminder.data.repositories.AppPreferences
 
 @Composable
 fun SettingsScreen(
+    themeMode: String,
+    onThemeModeChange: (String) -> Unit,
     onOpenCategories: () -> Unit,
     onOpenLocationSettings: () -> Unit
 ) {
@@ -40,6 +47,49 @@ fun SettingsScreen(
             style = MaterialTheme.typography.headlineMedium,
             color = MaterialTheme.colorScheme.primary
         )
+
+        // Appearance (Theme Selector)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DarkMode,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = "Appearance",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = themeMode == AppPreferences.THEME_SYSTEM,
+                        onClick = { onThemeModeChange(AppPreferences.THEME_SYSTEM) },
+                        label = { Text("Phone Default") }
+                    )
+                    FilterChip(
+                        selected = themeMode == AppPreferences.THEME_LIGHT,
+                        onClick = { onThemeModeChange(AppPreferences.THEME_LIGHT) },
+                        label = { Text("Light") }
+                    )
+                    FilterChip(
+                        selected = themeMode == AppPreferences.THEME_DARK,
+                        onClick = { onThemeModeChange(AppPreferences.THEME_DARK) },
+                        label = { Text("Dark") }
+                    )
+                }
+            }
+        }
 
         SettingsItemCard(
             icon = Icons.Default.Category,

@@ -27,12 +27,12 @@
 
 ## 2. Locked-In Architecture & Key Decisions
 
-- **Offline-First Local Storage:** Room Database (`smart_grocery_db`, version 2) + `SharedPreferences` (`AppPreferences`). No backend or user login required for v1.0.
-- **UI & Theme:** Jetpack Compose + Material 3 Light Theme (Forest Green `#1B5E20`, Soft Mint Green `#A5D6A7`, Light Grey `#F7F9F7`), 4-tab bottom navigation (`Home`, `Lists`, `Nearby`, `Settings`).
-- **Shop Discovery:** Free OpenStreetMap Overpass API (`overpass-api.de`, `overpass.kumi.systems`, `maps.mail.ru`) using fast exact-tag queries, with automatic fallback to Photon (`photon.komoot.io`). Cached locally for 24h / 2 km.
+- **Offline-First Local Storage:** Room Database (`smart_grocery_db`, version 2 with `MIGRATION_1_2` to preserve user data across upgrades) + `SharedPreferences` (`AppPreferences`). No backend or user login required for v1.0.
+- **UI & Theme:** Jetpack Compose + Material 3 Light & Dark Themes (Forest Green `#1B5E20` / Soft Mint Green `#A5D6A7`), user-selectable **Appearance** in Settings (**Phone Default**, **Light**, **Dark**), and 4-tab bottom navigation (`Home`, `Lists`, `Nearby`, `Settings`).
+- **Shop Discovery:** Free OpenStreetMap Overpass API (`overpass-api.de`, `overpass.kumi.systems`, `maps.mail.ru`) using fast exact-tag queries (4 km), with automatic fallback to Photon (`photon.komoot.io`, `limit=25`). Results are strictly filtered within **10 km** and cached locally for 24h / 2 km.
 - **Geofencing Strategy:** Maximum **25 active geofences** (well below Android's 100 limit), prioritized by **Favourite shops first**, then **closest shops** that match at least 1 unpurchased grocery item. `WorkManager` refreshes the shop list/geofences every 6 hours.
 - **Duplicate Prevention:** Checks `Shop ID` + configurable **cooldown hours** (default 6h) + **remaining unpurchased matching items**.
-- **Manual Shop Fallback:** Users can add shops manually via current GPS, address geocoding (`Geocoder`), or manual Latitude/Longitude, and pin them as Favourites.
+- **Custom & Manual Shops:** Users can add custom shops directly from the Nearby tab (`+ Custom Shop` or **Save Custom** on any discovered shop), look up real coordinates via **`Find Real Loc`** (Photon + Android `Geocoder`) or **Use GPS**, filter by **Custom**, pin **Favourites**, and verify pins via **Open in Map**.
 
 ---
 

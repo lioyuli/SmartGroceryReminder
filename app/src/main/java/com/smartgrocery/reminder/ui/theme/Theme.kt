@@ -1,6 +1,8 @@
 package com.smartgrocery.reminder.ui.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -23,12 +25,33 @@ private val LightColorScheme = lightColorScheme(
     onError = Color.White
 )
 
+private val DarkColorScheme = darkColorScheme(
+    primary = SoftMintGreen,
+    onPrimary = ForestGreenDark,
+    primaryContainer = ForestGreen,
+    onPrimaryContainer = MintSurface,
+    secondary = SoftMintGreen,
+    onSecondary = ForestGreenDark,
+    secondaryContainer = DarkSecondaryContainer,
+    onSecondaryContainer = MintSurface,
+    background = DarkBackground,
+    onBackground = DarkTextPrimary,
+    surface = DarkCardSurface,
+    onSurface = DarkTextPrimary,
+    onSurfaceVariant = DarkTextSecondary,
+    error = DarkAlertRed,
+    onError = Color(0xFF690005)
+)
+
 @Composable
 fun SmartGroceryReminderTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+
     MaterialTheme(
-        colorScheme = LightColorScheme,
+        colorScheme = colorScheme,
         typography = AppTypography,
         content = content
     )

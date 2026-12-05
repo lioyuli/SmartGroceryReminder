@@ -13,3 +13,11 @@ val TextPrimary = Color(0xFF1A1C1A)
 val TextSecondary = Color(0xFF5A635A)
 val WarmAmber = Color(0xFFF57C00)
 val AlertRed = Color(0xFFC62828)
+
+// Dark Mode Palette
+val DarkBackground = Color(0xFF111411)
+val DarkCardSurface = Color(0xFF1A1F1A)
+val DarkSecondaryContainer = Color(0xFF213523)
+val DarkTextPrimary = Color(0xFFE2E6E1)
+val DarkTextSecondary = Color(0xFFA9B2A8)
+val DarkAlertRed = Color(0xFFEF9A9A)

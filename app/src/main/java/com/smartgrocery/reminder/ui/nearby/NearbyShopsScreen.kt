@@ -1,6 +1,8 @@
 package com.smartgrocery.reminder.ui.nearby
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -15,12 +17,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -28,8 +32,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +74,7 @@ fun NearbyShopsScreen(
     val isRefreshing by shopViewModel.isRefreshing.collectAsState()
     val statusMessage by shopViewModel.statusMessage.collectAsState()
 
-    var showFavouritesOnly by remember { mutableStateOf(false) }
+    var filterMode by remember { mutableStateOf(0) } // 0 = All, 1 = Favourites, 2 = Custom
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -81,8 +85,12 @@ fun NearbyShopsScreen(
         }
     }
 
-    val displayedShops = remember(shops, showFavouritesOnly, userLat, userLng) {
-        val filtered = if (showFavouritesOnly) shops.filter { it.isFavourite } else shops
+    val displayedShops = remember(shops, filterMode, userLat, userLng) {
+        val filtered = when (filterMode) {
+            1 -> shops.filter { it.isFavourite }
+            2 -> shops.filter { it.isManual }
+            else -> shops
+        }
         filtered.sortedWith(
             compareByDescending<ShopEntity> { it.isFavourite }
                 .thenBy { shop ->
@@ -97,16 +105,16 @@ fun NearbyShopsScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
+            ExtendedFloatingActionButton(
                 onClick = {
                     shopViewModel.startAddingShop()
                     onAddManualShop()
                 },
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text("Custom Shop") },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
-            ) {
-                Icon(Icons.Default.Add, contentDescription = "Add manual shop")
-            }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -143,7 +151,10 @@ fun NearbyShopsScreen(
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     if (isRefreshing) {
-                        CircularProgressIndicator(modifier = Modifier.height(18.dp))
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp
+                        )
                     } else {
                         Icon(Icons.Default.Refresh, contentDescription = null)
                         Text(" Refresh", modifier = Modifier.padding(start = 4.dp))
@@ -170,14 +181,19 @@ fun NearbyShopsScreen(
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
-                    selected = !showFavouritesOnly,
-                    onClick = { showFavouritesOnly = false },
-                    label = { Text("All Shops (${shops.size})") }
+                    selected = filterMode == 0,
+                    onClick = { filterMode = 0 },
+                    label = { Text("All (${shops.size})") }
                 )
                 FilterChip(
-                    selected = showFavouritesOnly,
-                    onClick = { showFavouritesOnly = true },
+                    selected = filterMode == 1,
+                    onClick = { filterMode = 1 },
                     label = { Text("Favourites (${shops.count { it.isFavourite }})") }
+                )
+                FilterChip(
+                    selected = filterMode == 2,
+                    onClick = { filterMode = 2 },
+                    label = { Text("Custom (${shops.count { it.isManual }})") }
                 )
             }
 
@@ -194,15 +210,19 @@ fun NearbyShopsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = if (showFavouritesOnly) "No favourite shops yet" else "No shops loaded yet",
+                            text = when (filterMode) {
+                                1 -> "No favourite shops yet"
+                                2 -> "No custom shops yet"
+                                else -> "No shops loaded yet"
+                            },
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Tap Refresh above to find nearby supermarkets, pharmacies, and bakeries via OpenStreetMap—or tap + to add a shop manually.",
+                            text = "Tap Refresh above to find nearby supermarkets, pharmacies, and bakeries—or tap + Custom Shop below to add any shop by name.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        if (!showFavouritesOnly && !GeofenceManager.hasForegroundLocationPermission(context)) {
+                        if (filterMode == 0 && !GeofenceManager.hasForegroundLocationPermission(context)) {
                             Button(
                                 onClick = {
                                     locationPermissionLauncher.launch(
@@ -237,9 +257,18 @@ fun NearbyShopsScreen(
                             matchingItemNames = matchingItems.map { it.name },
                             onToggleFavourite = { shopViewModel.toggleFavourite(shop) },
                             onEdit = {
-                                if (shop.isManual) {
-                                    shopViewModel.startEditingShop(shop)
-                                    onEditManualShop(shop)
+                                shopViewModel.startEditingShop(shop)
+                                onEditManualShop(shop)
+                            },
+                            onOpenInMap = {
+                                val label = Uri.encode(shop.name)
+                                val geoUri = Uri.parse("geo:${shop.latitude},${shop.longitude}?q=${shop.latitude},${shop.longitude}($label)")
+                                val mapIntent = Intent(Intent.ACTION_VIEW, geoUri)
+                                try {
+                                    context.startActivity(mapIntent)
+                                } catch (_: Exception) {
+                                    val webUri = Uri.parse("https://www.openstreetmap.org/?mlat=${shop.latitude}&mlon=${shop.longitude}#map=18/${shop.latitude}/${shop.longitude}")
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
                                 }
                             },
                             onDelete = { shopViewModel.deleteShop(shop) }
@@ -259,6 +288,7 @@ private fun ShopCard(
     matchingItemNames: List<String>,
     onToggleFavourite: () -> Unit,
     onEdit: () -> Unit,
+    onOpenInMap: () -> Unit,
     onDelete: () -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -348,7 +378,7 @@ private fun ShopCard(
                 }
             )
 
-            if (expanded && matchingItemNames.isNotEmpty()) {
+            if (expanded) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Surface(
                     shape = RoundedCornerShape(10.dp),
@@ -356,18 +386,24 @@ private fun ShopCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
-                        Text(
-                            text = "Items you might find here:",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        matchingItemNames.forEach { itemName ->
-                            Text(text = "• $itemName", style = MaterialTheme.typography.bodyMedium)
+                        if (matchingItemNames.isNotEmpty()) {
+                            Text(
+                                text = "Items you might find here:",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            matchingItemNames.forEach { itemName ->
+                                Text(text = "• $itemName", style = MaterialTheme.typography.bodyMedium)
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
                         }
-                        if (shop.isManual) {
-                            Spacer(modifier = Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = onOpenInMap, shape = RoundedCornerShape(10.dp)) {
+                                Icon(Icons.Default.Map, contentDescription = null)
+                                Text(" Open in Map", modifier = Modifier.padding(start = 4.dp))
+                            }
                             OutlinedButton(onClick = onEdit, shape = RoundedCornerShape(10.dp)) {
-                                Text("Edit Manual Shop")
+                                Text(if (shop.isManual) "Edit Custom" else "Save Custom")
                             }
                         }
                     }

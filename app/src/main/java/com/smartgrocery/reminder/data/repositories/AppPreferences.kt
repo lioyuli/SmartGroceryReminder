@@ -43,11 +43,19 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt(KEY_ACTIVE_GEOFENCES, 0)
         set(value) = prefs.edit().putInt(KEY_ACTIVE_GEOFENCES, value).apply()
 
+    var themeMode: String
+        get() = prefs.getString(KEY_THEME_MODE, THEME_SYSTEM) ?: THEME_SYSTEM
+        set(value) = prefs.edit().putString(KEY_THEME_MODE, value).apply()
+
     fun isCurrentlyPaused(): Boolean {
         return pausedUntilMillis > System.currentTimeMillis()
     }
 
     companion object {
+        const val THEME_SYSTEM = "system"
+        const val THEME_LIGHT = "light"
+        const val THEME_DARK = "dark"
+
         private const val KEY_REMINDERS_ENABLED = "reminders_enabled"
         private const val KEY_PAUSED_UNTIL = "paused_until"
         private const val KEY_RADIUS_METERS = "radius_meters"
@@ -56,5 +64,6 @@ class AppPreferences(context: Context) {
         private const val KEY_LAST_LNG = "last_lng"
         private const val KEY_LAST_REFRESH_TIME = "last_refresh_time"
         private const val KEY_ACTIVE_GEOFENCES = "active_geofences"
+        private const val KEY_THEME_MODE = "theme_mode"
     }
 }

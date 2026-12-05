@@ -1,5 +1,6 @@
 package com.smartgrocery.reminder.ui.navigation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -12,6 +13,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -22,6 +24,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.smartgrocery.reminder.data.repositories.AppPreferences
 import com.smartgrocery.reminder.ui.grocery.AddEditItemScreen
 import com.smartgrocery.reminder.ui.grocery.GroceryListScreen
 import com.smartgrocery.reminder.ui.grocery.GroceryViewModel
@@ -32,6 +35,7 @@ import com.smartgrocery.reminder.ui.nearby.ShopViewModel
 import com.smartgrocery.reminder.ui.settings.CategoryManagementScreen
 import com.smartgrocery.reminder.ui.settings.LocationSettingsScreen
 import com.smartgrocery.reminder.ui.settings.SettingsScreen
+import com.smartgrocery.reminder.ui.theme.SmartGroceryReminderTheme
 
 sealed class BottomNavTab(
     val route: String,
@@ -65,8 +69,15 @@ fun AppNavigation(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = tabs.any { it.route == currentRoute }
+    val themeMode by shopViewModel.themeMode.collectAsState()
+    val useDarkTheme = when (themeMode) {
+        AppPreferences.THEME_LIGHT -> false
+        AppPreferences.THEME_DARK -> true
+        else -> isSystemInDarkTheme()
+    }
 
-    Scaffold(
+    SmartGroceryReminderTheme(darkTheme = useDarkTheme) {
+        Scaffold(
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar {
@@ -137,6 +148,8 @@ fun AppNavigation(
             }
             composable(BottomNavTab.Settings.route) {
                 SettingsScreen(
+                    themeMode = themeMode,
+                    onThemeModeChange = { shopViewModel.updateThemeMode(it) },
                     onOpenCategories = { navController.navigate(ROUTE_CATEGORIES) },
                     onOpenLocationSettings = { navController.navigate(ROUTE_LOCATION_SETTINGS) }
                 )
@@ -167,5 +180,6 @@ fun AppNavigation(
                 )
             }
         }
+    }
     }
 }

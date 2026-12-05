@@ -137,22 +137,22 @@ fun AddEditShopScreen(
                 OutlinedButton(
                     onClick = {
                         scope.launch {
-                            val coords = shopViewModel.geocodeAddress(address)
+                            val coords = shopViewModel.findShopLocation(name, address)
                             if (coords != null) {
                                 latText = String.format("%.6f", coords.first)
                                 lngText = String.format("%.6f", coords.second)
-                                locationFeedback = "Found coordinates from address."
+                                locationFeedback = "Found real shop coordinates!"
                             } else {
-                                locationFeedback = "Address not found. Try a fuller address or Use GPS."
+                                locationFeedback = "Shop location not found. Try adding the city/street or Use GPS."
                             }
                         }
                     },
-                    enabled = address.isNotBlank(),
+                    enabled = name.isNotBlank() || address.isNotBlank(),
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.Default.Search, contentDescription = null)
-                    Text(" Find Address", modifier = Modifier.padding(start = 4.dp))
+                    Text(" Find Real Loc", modifier = Modifier.padding(start = 4.dp))
                 }
             }
 
@@ -225,7 +225,7 @@ fun AddEditShopScreen(
                 onClick = {
                     if (parsedLat != null && parsedLng != null) {
                         shopViewModel.saveManualShop(
-                            existingId = editingShop?.id,
+                            existingId = if (editingShop?.isManual == true) editingShop?.id else null,
                             name = name,
                             latitude = parsedLat,
                             longitude = parsedLng,

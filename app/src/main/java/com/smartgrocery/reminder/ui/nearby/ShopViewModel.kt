@@ -15,6 +15,7 @@ import com.smartgrocery.reminder.data.repositories.AppPreferences
 import com.smartgrocery.reminder.data.repositories.ShopRepository
 import com.smartgrocery.reminder.location.geofencing.GeofenceManager
 import com.smartgrocery.reminder.location.geofencing.GeofenceRefreshWorker
+import com.smartgrocery.reminder.location.shops.OverpassShopClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -102,6 +103,9 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _activeGeofenceCount = MutableStateFlow(prefs.activeGeofenceCount)
     val activeGeofenceCount: StateFlow<Int> = _activeGeofenceCount.asStateFlow()
+
+    private val _themeMode = MutableStateFlow(prefs.themeMode)
+    val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
     fun getLocationHealth(shopsCount: Int): LocationHealthState {
         val context = getApplication<Application>()
@@ -212,6 +216,18 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    suspend fun findShopLocation(name: String, address: String): Pair<Double, Double>? {
+        val query = listOf(name.trim(), address.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+        if (query.isBlank()) return null
+
+        // 1. Try OpenStreetMap Photon search (great for shop names + local bias)
+        val osmCoords = OverpassShopClient.searchShopCoordinates(query, _userLat.value, _userLng.value)
+        if (osmCoords != null) return osmCoords
+
+        // 2. Fallback to Android Geocoder (great for street addresses)
+        return geocodeAddress(address.ifBlank { name })
+    }
+
     suspend fun geocodeAddress(addressText: String): Pair<Double, Double>? = withContext(Dispatchers.IO) {
         if (addressText.isBlank()) return@withContext null
         try {
@@ -278,6 +294,11 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
     fun updateCooldownHours(hours: Int) {
         prefs.cooldownHours = hours
         _cooldownHours.value = hours
+    }
+
+    fun updateThemeMode(mode: String) {
+        prefs.themeMode = mode
+        _themeMode.value = mode
     }
 
     fun clearNotificationHistory() {

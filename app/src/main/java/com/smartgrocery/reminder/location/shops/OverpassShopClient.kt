@@ -1,5 +1,6 @@
 package com.smartgrocery.reminder.location.shops
 
+import android.location.Location
 import android.util.Log
 import com.smartgrocery.reminder.data.database.ShopEntity
 import com.smartgrocery.reminder.data.models.ShopMatcher
@@ -20,6 +21,7 @@ import java.net.URLEncoder
 object OverpassShopClient {
 
     private const val TAG = "OverpassShopClient"
+    private const val MAX_NEARBY_DISTANCE_METERS = 10000f
 
     private val OVERPASS_MIRRORS = listOf(
         "https://overpass-api.de/api/interpreter",
@@ -30,7 +32,7 @@ object OverpassShopClient {
     suspend fun fetchNearbyShops(
         latitude: Double,
         longitude: Double,
-        radiusMeters: Int = 2000
+        radiusMeters: Int = 4000
     ): Result<List<ShopEntity>> = withContext(Dispatchers.IO) {
         // Fast exact-tag Overpass query (avoids slow regex scans)
         val query = """
@@ -38,7 +40,10 @@ object OverpassShopClient {
             (
               node["shop"="supermarket"](around:$radiusMeters,$latitude,$longitude);
               way["shop"="supermarket"](around:$radiusMeters,$latitude,$longitude);
+              node["shop"="department_store"](around:$radiusMeters,$latitude,$longitude);
+              way["shop"="department_store"](around:$radiusMeters,$latitude,$longitude);
               node["shop"="convenience"](around:$radiusMeters,$latitude,$longitude);
+              way["shop"="convenience"](around:$radiusMeters,$latitude,$longitude);
               node["shop"="grocery"](around:$radiusMeters,$latitude,$longitude);
               node["shop"="greengrocer"](around:$radiusMeters,$latitude,$longitude);
               node["shop"="bakery"](around:$radiusMeters,$latitude,$longitude);
@@ -46,7 +51,7 @@ object OverpassShopClient {
               node["amenity"="pharmacy"](around:$radiusMeters,$latitude,$longitude);
               way["amenity"="pharmacy"](around:$radiusMeters,$latitude,$longitude);
             );
-            out center 50;
+            out center 60;
         """.trimIndent()
 
         val errors = mutableListOf<String>()
@@ -82,7 +87,7 @@ object OverpassShopClient {
                     continue
                 }
 
-                val shops = parseOverpassShops(body)
+                val shops = filterWithinRadius(parseOverpassShops(body), latitude, longitude)
                 Log.d(TAG, "Overpass success from $host: ${shops.size} shops")
                 return@withContext Result.success(shops)
             } catch (e: Exception) {
@@ -101,9 +106,46 @@ object OverpassShopClient {
         Result.failure(Exception(errors.joinToString(" | ")))
     }
 
+    /**
+     * Looks up a shop's real coordinates by name/address using Photon OSM search,
+     * biased near the user's current location if available.
+     */
+    suspend fun searchShopCoordinates(
+        query: String,
+        biasLat: Double?,
+        biasLon: Double?
+    ): Pair<Double, Double>? = withContext(Dispatchers.IO) {
+        if (query.isBlank()) return@withContext null
+        var connection: HttpURLConnection? = null
+        try {
+            val biasParams = if (biasLat != null && biasLon != null) "&lat=$biasLat&lon=$biasLon" else ""
+            val urlStr = "https://photon.komoot.io/api/?q=${URLEncoder.encode(query.trim(), "UTF-8")}$biasParams&limit=1"
+            connection = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 8000
+                readTimeout = 10000
+                setRequestProperty("User-Agent", "SmartGroceryReminderAndroid/1.0")
+            }
+            if (connection.responseCode !in 200..299) return@withContext null
+            val body = BufferedReader(InputStreamReader(connection.inputStream)).use { it.readText() }
+            val features = JSONObject(body).optJSONArray("features") ?: return@withContext null
+            if (features.length() == 0) return@withContext null
+            val coords = features.getJSONObject(0).optJSONObject("geometry")?.optJSONArray("coordinates")
+                ?: return@withContext null
+            val lon = coords.optDouble(0)
+            val lat = coords.optDouble(1)
+            lat to lon
+        } catch (_: Exception) {
+            null
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
     private fun fetchFromPhotonFallback(lat: Double, lon: Double): Result<List<ShopEntity>> {
         val queries = listOf(
             "supermarket" to listOf("Supermarket"),
+            "grocery" to listOf("Grocery Store"),
             "pharmacy" to listOf("Pharmacy"),
             "bakery" to listOf("Bakery"),
             "convenience" to listOf("Convenience Store")
@@ -113,7 +155,7 @@ object OverpassShopClient {
         for ((term, fallbackCats) in queries) {
             var connection: HttpURLConnection? = null
             try {
-                val urlStr = "https://photon.komoot.io/api/?q=${URLEncoder.encode(term, "UTF-8")}&lat=$lat&lon=$lon&limit=10"
+                val urlStr = "https://photon.komoot.io/api/?q=${URLEncoder.encode(term, "UTF-8")}&lat=$lat&lon=$lon&limit=25"
                 connection = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
                     connectTimeout = 8000
@@ -166,10 +208,23 @@ object OverpassShopClient {
             }
         }
 
-        return if (collected.isNotEmpty()) {
-            Result.success(collected.distinctBy { it.id })
+        val nearbyOnly = filterWithinRadius(collected.distinctBy { it.id }, lat, lon)
+        return if (nearbyOnly.isNotEmpty()) {
+            Result.success(nearbyOnly)
         } else {
-            Result.failure(Exception("Photon fallback returned no results"))
+            Result.failure(Exception("No nearby shops found within 10 km"))
+        }
+    }
+
+    private fun filterWithinRadius(
+        shops: List<ShopEntity>,
+        userLat: Double,
+        userLon: Double
+    ): List<ShopEntity> {
+        val result = FloatArray(1)
+        return shops.filter { shop ->
+            Location.distanceBetween(userLat, userLon, shop.latitude, shop.longitude, result)
+            result[0] <= MAX_NEARBY_DISTANCE_METERS
         }
     }
 

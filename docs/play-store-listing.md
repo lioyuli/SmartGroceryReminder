@@ -9,7 +9,7 @@
 | Category | Shopping |
 | Tags | grocery list, shopping list, location reminder, nearby shops |
 | Contact email | elevateha360@gmail.com |
-| Privacy policy URL | https://elevateha360-ai.github.io/CartWayfinder/privacy-policy.html |
+| Privacy policy URL | https://elevateha360-ai.github.io/CartWayfinder-legal/privacy-policy.html |
 | Ads | No |
 | In-app purchases | No |
 | Content rating | Everyone (no user-generated content, no ads, no purchases) |

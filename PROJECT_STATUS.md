@@ -58,7 +58,7 @@ Everything needed for **App content** and the store listing is drafted in `docs/
 | Deliverable | File | Status |
 | :--- | :--- | :--- |
 | Privacy policy (source) | `docs/privacy-policy.md` | Draft complete |
-| Privacy policy (hostable page) | `docs/privacy-policy.html` | Ready for GitHub Pages |
+| Privacy policy (hostable page) | `docs/privacy-policy.html` | **Published** at `https://elevateha360-ai.github.io/CartWayfinder-legal/privacy-policy.html` (public legal repo; app source stays private) |
 | Play listing copy | `docs/play-store-listing.md` | Complete |
 | Data safety answers + background-location justification | `docs/data-safety.md` | Complete |
 | Screenshot list + video script | `docs/screenshots-and-video.md` | Complete |
@@ -68,7 +68,7 @@ Everything needed for **App content** and the store listing is drafted in `docs/
 
 **Outstanding for Phase 8**
 
-- [ ] Push to **github.com/elevateha360-ai/CartWayfinder** (public), enable Pages from `/docs`, then use `https://elevateha360-ai.github.io/CartWayfinder/privacy-policy.html` in Play Console.
+- [x] Policy live at `https://elevateha360-ai.github.io/CartWayfinder-legal/privacy-policy.html`; paste it into Play Console. App source repo can remain private.
 - [ ] Fill developer name / contact email in policy, listing and console.
 - [ ] Capture 6–8 phone screenshots at 1080 × 2160 (raw 1080 × 2400 exceeds Play's 2:1 limit).
 - [ ] Record the 30–90 s background-location video, upload unlisted, attach to the Location declaration.

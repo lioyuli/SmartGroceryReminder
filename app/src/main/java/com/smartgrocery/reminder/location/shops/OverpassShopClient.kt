@@ -3,6 +3,8 @@ package com.smartgrocery.reminder.location.shops
 import android.location.Location
 import android.util.Log
 import com.smartgrocery.reminder.data.database.ShopEntity
+import com.smartgrocery.reminder.data.models.ShopDiscoveryException
+import com.smartgrocery.reminder.data.models.ShopDiscoverySource
 import com.smartgrocery.reminder.data.models.ShopMatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -18,7 +20,7 @@ import java.net.URLEncoder
  * Fetches nearby shops from OpenStreetMap using fast indexed Overpass queries,
  * with automatic fallback to multiple mirrors and Photon OSM search if Overpass is busy.
  */
-object OverpassShopClient {
+object OverpassShopClient : ShopDiscoverySource {
 
     private const val TAG = "OverpassShopClient"
     private const val MAX_NEARBY_DISTANCE_METERS = 10000f
@@ -37,10 +39,10 @@ object OverpassShopClient {
     private const val APP_USER_AGENT = "CartWayfinder/1.0 (Android; +https://github.com/lioyuli/SmartGroceryRemider)"
     private const val APP_HOME_URL = "https://github.com/lioyuli/SmartGroceryRemider"
 
-    suspend fun fetchNearbyShops(
+    override suspend fun findNearbyShops(
         latitude: Double,
         longitude: Double,
-        radiusMeters: Int = 4000
+        radiusMeters: Int
     ): Result<List<ShopEntity>> = withContext(Dispatchers.IO) {
         // Fast exact-tag Overpass query (avoids slow regex scans)
         val query = """
@@ -63,6 +65,8 @@ object OverpassShopClient {
         """.trimIndent()
 
         val errors = mutableListOf<String>()
+        var rateLimitedHost: String? = null
+        var sawNetworkFailure = false
 
         for (mirrorUrl in OVERPASS_MIRRORS) {
             val host = URL(mirrorUrl).host
@@ -87,12 +91,17 @@ object OverpassShopClient {
                 val responseCode = connection.responseCode
                 if (responseCode !in 200..299) {
                     errors.add("$host: HTTP $responseCode")
+                    Log.w(TAG, "Overpass $host answered HTTP $responseCode")
+                    if (responseCode == 429 || responseCode == 503) {
+                        rateLimitedHost = host
+                    }
                     continue
                 }
 
                 val body = BufferedReader(InputStreamReader(connection.inputStream)).use { it.readText() }
                 if (!body.trimStart().startsWith("{")) {
                     errors.add("$host: non-JSON response")
+                    Log.w(TAG, "Overpass $host returned a non-JSON body")
                     continue
                 }
 
@@ -101,6 +110,8 @@ object OverpassShopClient {
                 return@withContext Result.success(shops)
             } catch (e: Exception) {
                 errors.add("$host: ${e.javaClass.simpleName}")
+                if (e is java.io.IOException) sawNetworkFailure = true
+                Log.w(TAG, "Overpass $host failed: ${e.javaClass.simpleName}", e)
             } finally {
                 connection?.disconnect()
             }
@@ -112,7 +123,14 @@ object OverpassShopClient {
             return@withContext photonResult
         }
 
-        Result.failure(Exception(errors.joinToString(" | ")))
+        val detail = errors.joinToString(" | ")
+        Result.failure(
+            when {
+                rateLimitedHost != null -> ShopDiscoveryException.RateLimited(rateLimitedHost!!)
+                sawNetworkFailure -> ShopDiscoveryException.NoConnection()
+                else -> ShopDiscoveryException.Unavailable(detail)
+            }
+        )
     }
 
     /**

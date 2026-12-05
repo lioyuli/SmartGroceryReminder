@@ -1,6 +1,7 @@
 package com.smartgrocery.reminder.ui.nearby
 
 import android.annotation.SuppressLint
+import android.util.Log
 import android.app.Application
 import android.location.Geocoder
 import android.os.Build
@@ -11,6 +12,7 @@ import com.google.android.gms.location.Priority
 import com.smartgrocery.reminder.data.database.AppDatabase
 import com.smartgrocery.reminder.data.database.NotificationHistoryEntity
 import com.smartgrocery.reminder.data.database.ShopEntity
+import com.smartgrocery.reminder.data.models.ShopDiscoveryException
 import com.smartgrocery.reminder.data.repositories.AppPreferences
 import com.smartgrocery.reminder.data.repositories.ShopRepository
 import com.smartgrocery.reminder.location.geofencing.GeofenceManager
@@ -189,7 +191,17 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 syncGeofencesNow(coords.first, coords.second)
             }.onFailure { err ->
-                _statusMessage.value = "Offline or map error (${err.message}). Using saved & manual shops."
+                Log.w("ShopViewModel", "Shop discovery failed", err)
+                _statusMessage.value = when (err) {
+                    is ShopDiscoveryException.RateLimited ->
+                        "The shop service is busy right now. Showing saved and manual shops."
+                    is ShopDiscoveryException.NoConnection ->
+                        "No internet connection. Showing saved and manual shops."
+                    is ShopDiscoveryException.Unavailable ->
+                        "The shop service is unavailable right now. Showing saved and manual shops."
+                    else ->
+                        "Could not refresh shops. Showing saved and manual shops."
+                }
             }
             _isRefreshing.value = false
         }

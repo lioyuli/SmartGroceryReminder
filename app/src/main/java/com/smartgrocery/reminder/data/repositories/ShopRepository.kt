@@ -4,13 +4,16 @@ import android.location.Location
 import com.smartgrocery.reminder.data.database.NotificationHistoryEntity
 import com.smartgrocery.reminder.data.database.ShopDao
 import com.smartgrocery.reminder.data.database.ShopEntity
+import com.smartgrocery.reminder.data.models.ShopDiscoverySource
 import com.smartgrocery.reminder.location.shops.OverpassShopClient
 import kotlinx.coroutines.flow.Flow
 import java.util.UUID
 
 class ShopRepository(
     private val shopDao: ShopDao,
-    private val prefs: AppPreferences
+    private val prefs: AppPreferences,
+    /** Swap this for a commercial provider or self-hosted instance without touching callers. */
+    private val discovery: ShopDiscoverySource = OverpassShopClient
 ) {
     val allShops: Flow<List<ShopEntity>> = shopDao.observeAllShops()
     val recentHistory: Flow<List<NotificationHistoryEntity>> = shopDao.observeRecentHistory()
@@ -40,7 +43,7 @@ class ShopRepository(
             return Result.success(0)
         }
 
-        val result = OverpassShopClient.fetchNearbyShops(latitude, longitude)
+        val result = discovery.findNearbyShops(latitude, longitude)
         return result.map { fetched ->
             val existingById = shopDao.getAllShops().associateBy { it.id }
             shopDao.clearNonFavouriteOsmShops()

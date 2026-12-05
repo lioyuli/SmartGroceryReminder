@@ -53,7 +53,7 @@ _Formerly "Smart Grocery Reminder". Package stays `com.smartgrocery.reminder`._
 
 ## 3. Phase 8 — Privacy & Play Compliance
 
-Everything needed for **App content** and the store listing is drafted in `docs/`. Replace the two placeholders (`[DEVELOPER NAME]`, `[CONTACT EMAIL]`) before publishing.
+Everything needed for **App content** and the store listing is drafted in `docs/`. Developer identity is set to **Elevate360** / `elevateha360@gmail.com`; only the hosted privacy URL and the new GitHub repo URL remain to be filled.
 
 | Deliverable | File | Status |
 | :--- | :--- | :--- |

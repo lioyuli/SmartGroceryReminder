@@ -8,7 +8,7 @@
 | Package | `com.smartgrocery.reminder` |
 | Category | Shopping |
 | Tags | grocery list, shopping list, location reminder, nearby shops |
-| Contact email | [CONTACT EMAIL] |
+| Contact email | elevateha360@gmail.com |
 | Privacy policy URL | [https://USERNAME.github.io/SmartGroceryRemider/privacy-policy.html] |
 | Ads | No |
 | In-app purchases | No |
@@ -55,7 +55,8 @@ Android limits background location to save battery, so a reminder can arrive a m
 
 ## Release checklist for this listing
 
-- [ ] Replace `[CONTACT EMAIL]` and the privacy URL.
+- [x] Contact email set to `elevateha360@gmail.com`.
+- [ ] Add the hosted privacy URL (new GitHub Pages address).
 - [ ] Upload 512 icon and 1024×500 feature graphic.
 - [ ] Capture and upload at least 4 phone screenshots.
 - [ ] Paste the short and full descriptions.

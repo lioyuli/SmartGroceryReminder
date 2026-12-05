@@ -2,8 +2,8 @@
 
 **Last updated:** 5 December 2026
 **App:** CartWayfinder (`com.smartgrocery.reminder`)
-**Developer:** [DEVELOPER NAME]
-**Contact:** [CONTACT EMAIL]
+**Developer:** Elevate360
+**Contact:** elevateha360@gmail.com
 
 CartWayfinder is an offline-first grocery list app that can remind you about items when you are near a shop. This policy explains exactly what the app handles and what leaves your phone.
 
@@ -86,4 +86,4 @@ If this policy changes, the "last updated" date above changes and the new versio
 
 ## Contact
 
-Questions about this policy or the app's data handling: **[CONTACT EMAIL]**.
+Questions about this policy or the app's data handling: **elevateha360@gmail.com**.

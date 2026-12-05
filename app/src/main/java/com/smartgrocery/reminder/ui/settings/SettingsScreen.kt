@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,6 +43,8 @@ fun SettingsScreen(
     onOpenCategories: () -> Unit,
     onOpenLocationSettings: () -> Unit
 ) {
+    val uriHandler = LocalUriHandler.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -126,6 +129,17 @@ fun SettingsScreen(
             title = "Notification Preview & History",
             subtitle = "Send a sample alert and view recently notified shops.",
             onClick = onOpenLocationSettings
+        )
+
+        Text(
+            text = "Shop data © OpenStreetMap contributors",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clickable {
+                    uriHandler.openUri("https://www.openstreetmap.org/copyright")
+                }
+                .padding(vertical = 8.dp)
         )
     }
 }

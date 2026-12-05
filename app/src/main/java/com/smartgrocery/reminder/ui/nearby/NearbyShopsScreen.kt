@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +75,7 @@ fun NearbyShopsScreen(
     onEditManualShop: (ShopEntity) -> Unit
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val shops by shopViewModel.allShops.collectAsState()
     val unpurchasedItems by groceryViewModel.allUnpurchasedItems.collectAsState()
     val userLat by shopViewModel.userLat.collectAsState()
@@ -309,6 +311,20 @@ fun NearbyShopsScreen(
                             onOpenInMap = { target -> openShopInMap(context, target) },
                             onGoogleSearch = { target -> searchShopOnGoogle(context, target) },
                             onDelete = { target -> shopViewModel.deleteShop(target) }
+                        )
+                    }
+
+                    item {
+                        Text(
+                            text = "Shop data © OpenStreetMap contributors",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    uriHandler.openUri("https://www.openstreetmap.org/copyright")
+                                }
+                                .padding(vertical = 8.dp)
                         )
                     }
                 }

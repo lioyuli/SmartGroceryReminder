@@ -46,6 +46,12 @@ These requests are made over HTTPS. We do not operate the servers above and do n
 
 We do **not** sell, rent, or share your data for advertising, and we do not use third-party analytics or advertising SDKs.
 
+## Map data and attribution
+
+Shop and place information is derived from **OpenStreetMap**, © OpenStreetMap contributors, made available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/). NearCart displays the attribution "Shop data © OpenStreetMap contributors" in the Nearby screen and in Settings, and links to https://www.openstreetmap.org/copyright.
+
+Place search uses **Photon** (open source, Komoot). Photon's public demo server is used on a best-effort basis; if that service is unavailable, the app falls back to other OpenStreetMap Overpass mirrors or Android's geocoder.
+
 ## Permissions and why they are needed
 
 - **Precise and approximate location** — find shops near you and measure distance.

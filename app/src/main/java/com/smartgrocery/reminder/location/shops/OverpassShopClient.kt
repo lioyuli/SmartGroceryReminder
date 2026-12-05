@@ -29,6 +29,14 @@ object OverpassShopClient {
         "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
     )
 
+    /**
+     * FOSSGIS/Overpass policy requires a descriptive, non-library User-Agent
+     * that identifies the app; library defaults are blocked. Keep this in sync
+     * with the contact URL published in the privacy policy.
+     */
+    private const val APP_USER_AGENT = "CartWayfinder/1.0 (Android; +https://github.com/lioyuli/SmartGroceryRemider)"
+    private const val APP_HOME_URL = "https://github.com/lioyuli/SmartGroceryRemider"
+
     suspend fun fetchNearbyShops(
         latitude: Double,
         longitude: Double,
@@ -67,7 +75,8 @@ object OverpassShopClient {
                     readTimeout = 15000
                     doOutput = true
                     setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
-                    setRequestProperty("User-Agent", "SmartGroceryReminderAndroid/1.0")
+                    setRequestProperty("User-Agent", APP_USER_AGENT)
+                    setRequestProperty("Referer", APP_HOME_URL)
                 }
 
                 OutputStreamWriter(connection.outputStream).use { writer ->
@@ -124,7 +133,7 @@ object OverpassShopClient {
                 requestMethod = "GET"
                 connectTimeout = 8000
                 readTimeout = 10000
-                setRequestProperty("User-Agent", "SmartGroceryReminderAndroid/1.0")
+                setRequestProperty("User-Agent", APP_USER_AGENT)
             }
             if (connection.responseCode !in 200..299) return@withContext null
             val body = BufferedReader(InputStreamReader(connection.inputStream)).use { it.readText() }
@@ -160,7 +169,7 @@ object OverpassShopClient {
                     requestMethod = "GET"
                     connectTimeout = 8000
                     readTimeout = 10000
-                    setRequestProperty("User-Agent", "SmartGroceryReminderAndroid/1.0")
+                    setRequestProperty("User-Agent", APP_USER_AGENT)
                 }
                 if (connection.responseCode !in 200..299) continue
                 val body = BufferedReader(InputStreamReader(connection.inputStream)).use { it.readText() }

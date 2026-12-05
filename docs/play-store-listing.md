@@ -36,7 +36,7 @@ CartWayfinder is a grocery list that knows where you are. Add what you need, cho
 - **Works offline.** Lists, shops and settings live on your phone. Shop search needs a connection; everything else does not.
 
 **Privacy by design**
-No account. No ads. No analytics. Your lists and shops stay on your device. Location is used on the phone to find shops and trigger reminders; coordinates are sent to OpenStreetMap services only to look up shops near you, and are never sold. Read the full policy at the link below.
+No account. No ads. No analytics. Your lists and shops stay on your device. Location is used on the phone to find shops and trigger reminders; coordinates are sent to OpenStreetMap services only to look up shops near you, and are never sold. Shop data © OpenStreetMap contributors, used under the ODbL. Read the full policy at the link below.
 
 **Good to know**
 Android limits background location to save battery, so a reminder can arrive a minute or two after you reach a shop. Background reminders need "Allow all the time" location permission; CartWayfinder explains this before asking and works with foreground-only permission as a list.

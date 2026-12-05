@@ -1,29 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CartWayfinder mark: a cream shopping cart with a bronze pin wheel. -->
+<!-- CartWayfinder: forest pin on warm citrus, with a cream cart cut inside. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Handle -->
     <path
-        android:pathData="M26,34 L38,34 L48,66 L78,66"
-        android:strokeColor="#FFF9EE"
-        android:strokeWidth="5"
+        android:fillColor="#1F3D2B"
+        android:pathData="M54,18 C38.8,18 26.5,30.3 26.5,45.5 C26.5,64 54,90 54,90 C54,90 81.5,64 81.5,45.5 C81.5,30.3 69.2,18 54,18 Z" />
+
+    <!-- Cart handle -->
+    <path
+        android:pathData="M34,32 L40,32 L44,38"
+        android:strokeColor="#FFF3DC"
+        android:strokeWidth="3.5"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
-    <!-- Basket -->
+    <!-- Cart basket -->
     <path
-        android:fillColor="#FFF9EE"
-        android:pathData="M43,44 L83,44 L76,64 L49,64 Z" />
+        android:fillColor="#FFF3DC"
+        android:pathData="M41,38 L68,38 L65,52 L44,52 Z" />
 
-    <!-- Wheels: the front one is the map pin nod -->
+    <!-- Wheels -->
     <path
-        android:fillColor="#FFF9EE"
-        android:pathData="M45,78a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />
+        android:fillColor="#FFF3DC"
+        android:pathData="M44,56.5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
     <path
-        android:fillColor="#E0A15E"
-        android:pathData="M68,78a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />
+        android:fillColor="#FFF3DC"
+        android:pathData="M59,56.5a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
 </vector>

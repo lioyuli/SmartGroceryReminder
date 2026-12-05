@@ -80,7 +80,7 @@ fun HomeScreen(
                 Eyebrow("Smart grocery")
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "NearCart",
+                    text = "CartWayfinder",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.headingColor
                 )

@@ -1,10 +1,10 @@
-# NearCart — Google Play listing copy
+# CartWayfinder — Google Play listing copy
 
 ## Basics
 
 | Field | Value |
 | :--- | :--- |
-| App name (30 max) | **NearCart** (8) |
+| App name (30 max) | **CartWayfinder** (13) |
 | Package | `com.smartgrocery.reminder` |
 | Category | Shopping |
 | Tags | grocery list, shopping list, location reminder, nearby shops |
@@ -23,7 +23,7 @@
 
 **Your list, at the right shop, at the right time.**
 
-NearCart is a grocery list that knows where you are. Add what you need, choose the kinds of shops that sell it, and NearCart quietly reminds you when you walk into a matching shop — so you stop coming home without the milk.
+CartWayfinder is a grocery list that knows where you are. Add what you need, choose the kinds of shops that sell it, and CartWayfinder quietly reminds you when you walk into a matching shop — so you stop coming home without the milk.
 
 **Built for the way shopping actually happens**
 - **Reminders where it matters.** A geofence around your matching shops triggers a notification with the items you can buy there. No more checking the list in the car park.
@@ -39,13 +39,13 @@ NearCart is a grocery list that knows where you are. Add what you need, choose t
 No account. No ads. No analytics. Your lists and shops stay on your device. Location is used on the phone to find shops and trigger reminders; coordinates are sent to OpenStreetMap services only to look up shops near you, and are never sold. Read the full policy at the link below.
 
 **Good to know**
-Android limits background location to save battery, so a reminder can arrive a minute or two after you reach a shop. Background reminders need "Allow all the time" location permission; NearCart explains this before asking and works with foreground-only permission as a list.
+Android limits background location to save battery, so a reminder can arrive a minute or two after you reach a shop. Background reminders need "Allow all the time" location permission; CartWayfinder explains this before asking and works with foreground-only permission as a list.
 
 ## Graphics
 
 | Asset | Spec | File |
 | :--- | :--- | :--- |
-| App icon | 512 × 512 PNG, 32-bit, no transparency | `design/nearcart-icon-512.png` |
+| App icon | 512 × 512 PNG, 32-bit, no transparency | `design/cartwayfinder-icon-512.png` |
 | Feature graphic | 1024 × 500 PNG/JPEG, no device frames | `design/feature-graphic-1024x500.png` |
 | Phone screenshots | 2–8, 16:9 or 9:16, 1080 × 1920 recommended | capture from device — see `screenshots-and-video.md` |
 

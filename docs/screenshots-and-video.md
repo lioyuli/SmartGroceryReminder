@@ -1,4 +1,4 @@
-# NearCart — store screenshots and background-location video
+# CartWayfinder — store screenshots and background-location video
 
 ## Screenshot specs
 
@@ -42,7 +42,7 @@ Play reviewers need to see **why** background location is core, not just that it
 
 ### Script
 
-1. **0:00–0:08 — context.** Open NearCart on Home with a list already containing items. Say: "NearCart reminds you what to buy when you reach a shop that sells it."
+1. **0:00–0:08 — context.** Open CartWayfinder on Home with a list already containing items. Say: "CartWayfinder reminds you what to buy when you reach a shop that sells it."
 2. **0:08–0:20 — the list.** Show Lists and the "Where can you buy this?" chips on an item. Say: "Each item is matched to shop types, or to one exact shop."
 3. **0:20–0:32 — the disclosure.** Open Settings → Location & reminder radius, tap the background-location button so the in-app disclosure appears. Read the key line: "It is used while the app is closed so the reminder can fire when you arrive." Show that a lesser option ("Only while using") exists.
 4. **0:32–0:45 — grant + map.** Allow "All the time", return to Nearby, tap Refresh, show shops loading with distances.
@@ -54,7 +54,7 @@ Play reviewers need to see **why** background location is core, not just that it
 - Record at 1080p/30; do not add music that could trigger a copyright claim.
 - If you cannot physically walk to a shop, use a mock-location app on a test device and note in the video description that the location was simulated for demonstration.
 - Keep the notification visible for at least 4 seconds so reviewers can read it.
-- Show the app's package name once (`Settings → About phone → Apps → NearCart`) if the reviewer needs to confirm it is the same app.
+- Show the app's package name once (`Settings → About phone → Apps → CartWayfinder`) if the reviewer needs to confirm it is the same app.
 
 ## After capture
 

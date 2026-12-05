@@ -338,7 +338,7 @@ fun LocationSettingsScreen(
             title = { Text("Background location") },
             text = {
                 Text(
-                    "NearCart uses your location, including while the app is closed, to notice when you arrive at a supermarket, pharmacy or favourite shop and to remind you about matching items on your list.\n\n" +
+                    "CartWayfinder uses your location, including while the app is closed, to notice when you arrive at a supermarket, pharmacy or favourite shop and to remind you about matching items on your list.\n\n" +
                         "Coordinates are sent to OpenStreetMap services to look up shops near you. Your location is not stored on our servers, sold, or used for advertising."
                 )
             },

@@ -1,11 +1,11 @@
-# NearCart — Privacy Policy
+# CartWayfinder — Privacy Policy
 
 **Last updated:** 5 December 2026
-**App:** NearCart (`com.smartgrocery.reminder`)
+**App:** CartWayfinder (`com.smartgrocery.reminder`)
 **Developer:** [DEVELOPER NAME]
 **Contact:** [CONTACT EMAIL]
 
-NearCart is an offline-first grocery list app that can remind you about items when you are near a shop. This policy explains exactly what the app handles and what leaves your phone.
+CartWayfinder is an offline-first grocery list app that can remind you about items when you are near a shop. This policy explains exactly what the app handles and what leaves your phone.
 
 ## Summary
 
@@ -33,7 +33,7 @@ While reminders are enabled, location is also read in the background (when the a
 
 ## What leaves your device
 
-NearCart has no backend and no user accounts. Data leaves the device only in these cases:
+CartWayfinder has no backend and no user accounts. Data leaves the device only in these cases:
 
 | Destination | What is sent | Why |
 | :--- | :--- | :--- |
@@ -61,14 +61,14 @@ All app data is stored locally on your device. There is no server-side account o
 
 - **Delete an item or list** inside the app; **Clear purchased** removes bought items after confirmation.
 - **Clear history** in Settings removes the local notification log.
-- **Uninstall NearCart** to remove all local data, including the database and preferences.
+- **Uninstall CartWayfinder** to remove all local data, including the database and preferences.
 - Android's own backup may copy app data if you have device backup enabled; that copy is controlled by your Google account, not by us.
 
 Because we hold no data about you, there is nothing for us to delete on request; uninstalling is the complete deletion path.
 
 ## Children
 
-NearCart is a general-audience shopping utility and is not directed to children under 13. We do not knowingly collect personal information from children.
+CartWayfinder is a general-audience shopping utility and is not directed to children under 13. We do not knowingly collect personal information from children.
 
 ## Security
 

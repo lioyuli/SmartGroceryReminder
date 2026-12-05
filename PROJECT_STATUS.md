@@ -1,7 +1,9 @@
-# Smart Grocery Reminder — Project Status & Handoff Guide
+# CartWayfinder — Project Status & Handoff Guide
+
+_Formerly "Smart Grocery Reminder". Package stays `com.smartgrocery.reminder`._
 
 **Last Updated:** 2026-12-05  
-**Current Status:** **Phases 1–6 Complete & Verified** → Ready for **Phase 7 (Real-World Testing & Optimisation)**  
+**Current Status:** **Phases 1–7 Complete & Verified** → **Phase 8 (Privacy & Play Compliance) In Progress**  
 **Environment:** Windows 11 (16 GB RAM), Android Studio (AGP 8.13.2 / Gradle 8.14.8), Tested on Xiaomi 11T and Vivo X90 Pro+  
 **Package / Application ID:** `com.smartgrocery.reminder`  
 **Minimum SDK:** API 26 (Android 8.0) | **Target / Compile SDK:** API 35  
@@ -31,7 +33,7 @@
 | :--- | :--- | :--- |
 | 2026-12-05 | Map & Google Search converted to compact `FilledTonalIconButton`s in the expanded shop card, freeing space for **Save Custom / Edit Custom** | `ui/nearby/NearbyShopsScreen.kt` |
 | 2026-12-05 | Refresh button converted to a fixed `40.dp` `FilledTonalIconButton` (icon ⇄ `20.dp` spinner, no text), matching the Map/Search icon buttons and freeing header width. Title kept `weight(1f)` + `maxLines = 1` ellipsis so no device can squeeze or reflow the button | `ui/nearby/NearbyShopsScreen.kt` |
-| 2026-12-05 | **Renamed to NearCart** (launcher label `strings.xml`, Home masthead + tagline). Package/application ID stays `com.smartgrocery.reminder` (only the label changed). Added launcher icon (**concept 3, chosen**): adaptive `ic_launcher` / `ic_launcher_round`, forest gradient background (`#2C6B41`→`#12301D`), cream shopping cart with bronze front wheel, plus `ic_launcher_monochrome` and `mipmap-anydpi-v33` for Android 13 themed icons. Play Store 512×512 PNG exported to `design/nearcart-icon-512.png`; alternative concepts remain in `design/icon-concepts-v2.svg` | `strings.xml`, `AndroidManifest.xml`, `res/drawable`, `res/mipmap-anydpi-v26`, `design/icon-concepts.svg` |
+| 2026-12-05 | **Renamed to CartWayfinder** (from NearCart; launcher label `strings.xml`, Home masthead + tagline). Package/application ID stays `com.smartgrocery.reminder` (only the label changed). Added launcher icon (**concept 3, chosen**): adaptive `ic_launcher` / `ic_launcher_round`, forest gradient background (`#2C6B41`→`#12301D`), cream shopping cart with bronze front wheel, plus `ic_launcher_monochrome` and `mipmap-anydpi-v33` for Android 13 themed icons. Play Store 512×512 PNG exported to `design/cartwayfinder-icon-512.png`; alternative concepts remain in `design/icon-concepts-v2.svg` | `strings.xml`, `AndroidManifest.xml`, `res/drawable`, `res/mipmap-anydpi-v26`, `design/icon-concepts.svg` |
 | 2026-12-05 | Battery note moved from a stray paragraph under the Nearby card into the **Status card**, directly under the monitoring line, and reworded to say what happens and why: "Android may hold an alert for a minute or two to save battery, so reminders can arrive just after you pass the shop." | `HomeScreen.kt` |
 | 2026-12-05 | **Home hybrid layout**: divider-only "newspaper" Home replaced with editorial **sheets** — flat cards, 1dp hairlines, 14dp radius — for Status, Shopping and Nearby, keeping the eyebrow + serif masthead and the paper palette. Lists/Nearby/Settings keep the same sheet treatment | `HomeScreen.kt` |
 | 2026-12-05 | **Editorial-minimal redesign**: warm bone paper (#F7F6F1), white sheets, forest ink (#1F3D2B, 11:1) and bronze accent (#8A5A2B, 5.4:1); system **serif** for screen headings, sans for body; uppercase letter-spaced eyebrows; flat cards with 1dp hairlines instead of elevation; 24dp margins; corners reduced to 4/8/10/14/20. Home rebuilt from card stack into divider-separated sections (Status / Shopping / Nearby / footnote); Lists, Nearby and Settings adopt the same sheet + eyebrow treatment | `ui/theme/*`, `HomeScreen.kt`, `GroceryListScreen.kt`, `NearbyShopsScreen.kt`, `SettingsScreen.kt` |
@@ -59,9 +61,9 @@ Everything needed for **App content** and the store listing is drafted in `docs/
 | Play listing copy | `docs/play-store-listing.md` | Complete |
 | Data safety answers + background-location justification | `docs/data-safety.md` | Complete |
 | Screenshot list + video script | `docs/screenshots-and-video.md` | Complete |
-| App icon 512 | `design/nearcart-icon-512.png` | Done |
+| App icon 512 | `design/cartwayfinder-icon-512.png` | Done |
 | Feature graphic 1024×500 | `design/feature-graphic-1024x500.png` | Done |
-| In-app background location disclosure | `LocationSettingsScreen.kt` | Done (NearCart wording, accurate data statement) |
+| In-app background location disclosure | `LocationSettingsScreen.kt` | Done (CartWayfinder wording, accurate data statement) |
 
 **Outstanding for Phase 8**
 
@@ -143,4 +145,4 @@ SmartGroceryReminder/app/src/main/
 ## 6. How to Continue in a New Chat
 
 To continue in a new chat, share this file (`PROJECT_STATUS.md`) and say:
-> *"We are at **Phase 7: Real-World Testing & Optimisation** of `SmartGroceryReminder`. Please guide me through testing background geofence notifications on my Xiaomi 11T (including battery settings), and then move to Phase 8 (Privacy Policy & Store Assets) and Phase 9 (Google Play Publication)."*
+> *"We are at **Phase 8: Privacy & Play Compliance** of **CartWayfinder** (`com.smartgrocery.reminder`). The policy, data-safety answers, listing copy, icon and feature graphic are in `docs/` and `design/`. Please help me host the privacy policy, capture screenshots, record the background-location video, complete Play Console App content, and then move to Phase 9 (signed AAB and publication)."*

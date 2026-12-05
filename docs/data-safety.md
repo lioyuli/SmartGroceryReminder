@@ -1,4 +1,4 @@
-# NearCart — Google Play Data safety answers
+# CartWayfinder — Google Play Data safety answers
 
 Use these answers in **Play Console → App content → Data safety**. They match the code and the privacy policy; if either changes, update this sheet first.
 
@@ -57,7 +57,7 @@ Play requires a separate declaration plus a video for `ACCESS_BACKGROUND_LOCATIO
 
 **Justification text (paste into the declaration):**
 
-> NearCart's core function is to remind the user about grocery items when they arrive at a shop that sells them. That requires detecting geofence transitions while the app is not open — a user cannot be expected to keep the app on screen while shopping. The app asks for "While using the app" first and shows an in-app disclosure explaining why background access is needed before requesting "Allow all the time". If background access is denied, the app continues to work as a grocery list with foreground-only location. No location data is stored on a server, sold, or used for advertising.
+> CartWayfinder's core function is to remind the user about grocery items when they arrive at a shop that sells them. That requires detecting geofence transitions while the app is not open — a user cannot be expected to keep the app on screen while shopping. The app asks for "While using the app" first and shows an in-app disclosure explaining why background access is needed before requesting "Allow all the time". If background access is denied, the app continues to work as a grocery list with foreground-only location. No location data is stored on a server, sold, or used for advertising.
 
 **Checklist before submitting the declaration:**
 

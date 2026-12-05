@@ -1,5 +1,8 @@
 package com.smartgrocery.reminder.ui.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -106,7 +109,13 @@ fun AppNavigation(
         NavHost(
             navController = navController,
             startDestination = BottomNavTab.Home.route,
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(innerPadding),
+            // Navigation Compose's default is a 700 ms fade, which reads as lag.
+            // Tab switches and back navigation get a brief, balanced cross-fade instead.
+            enterTransition = { fadeIn(animationSpec = tween(durationMillis = 180)) },
+            exitTransition = { fadeOut(animationSpec = tween(durationMillis = 140)) },
+            popEnterTransition = { fadeIn(animationSpec = tween(durationMillis = 180)) },
+            popExitTransition = { fadeOut(animationSpec = tween(durationMillis = 140)) }
         ) {
             composable(BottomNavTab.Home.route) {
                 HomeScreen(

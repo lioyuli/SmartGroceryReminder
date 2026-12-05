@@ -160,7 +160,7 @@ fun AddEditShopScreen(
                 Text(
                     text = locationFeedback!!,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 

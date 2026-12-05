@@ -59,7 +59,6 @@ import androidx.compose.ui.unit.dp
 import com.smartgrocery.reminder.data.database.ShopEntity
 import com.smartgrocery.reminder.data.models.ProductCategories
 import com.smartgrocery.reminder.ui.nearby.ShopViewModel
-import com.smartgrocery.reminder.ui.theme.WarmAmber
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -433,7 +432,7 @@ fun AddEditItemScreen(
                                                 "Mark ${shop.name} as favourite"
                                             },
                                             tint = if (shop.isFavourite) {
-                                                WarmAmber
+                                                MaterialTheme.colorScheme.tertiary
                                             } else {
                                                 MaterialTheme.colorScheme.onSurfaceVariant
                                             },
@@ -574,7 +573,7 @@ fun AddEditItemScreen(
                         Text(
                             text = newShopFeedback!!,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 

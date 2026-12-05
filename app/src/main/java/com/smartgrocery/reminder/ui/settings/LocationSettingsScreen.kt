@@ -335,10 +335,11 @@ fun LocationSettingsScreen(
     if (showBackgroundDisclosure) {
         AlertDialog(
             onDismissRequest = { showBackgroundDisclosure = false },
-            title = { Text("Background Location Access") },
+            title = { Text("Background location") },
             text = {
                 Text(
-                    "Smart Grocery Reminder collects location data to detect when you approach nearby supermarkets, pharmacies, and favourite shops—even when the app is closed or not in use—so it can remind you about matching items on your grocery list.\n\nYour location stays on your device and is never sold or shared for ads."
+                    "NearCart uses your location, including while the app is closed, to notice when you arrive at a supermarket, pharmacy or favourite shop and to remind you about matching items on your list.\n\n" +
+                        "Coordinates are sent to OpenStreetMap services to look up shops near you. Your location is not stored on our servers, sold, or used for advertising."
                 )
             },
             confirmButton = {

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="420" viewBox="0 0 1160 420">
+  <rect width="1160" height="420" fill="#FFFFFF"/>
+
+  <text x="40" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#1A1C18">NearCart — icon concepts</text>
+  <text x="40" y="78" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="14" fill="#5E635C">Deep forest ink on warm paper. Each mark must read at 48 dp and survive the round launcher mask.</text>
+
+  <!-- A · Pin + basket -->
+  <g transform="translate(40,110)">
+    <rect width="250" height="250" rx="60" fill="#F7F6F1"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="#1F3D2B" d="M54 20C39.6 20 28 31.6 28 46C28 64 54 88 54 88C54 88 80 64 80 46C80 31.6 68.4 20 54 20Z"/>
+      <path fill="#F7F6F1" d="M45 42C45 36.7 49 33 54 33C59 33 63 36.7 63 42L60.5 42C60.5 38.4 57.6 35.5 54 35.5C50.4 35.5 47.5 38.4 47.5 42Z"/>
+      <path fill="#F7F6F1" d="M43 44L65 44L62 61L46 61Z"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">A · Pin + basket</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Literal: place + groceries in one mark.</text>
+  </g>
+
+  <!-- B · Basket with radar -->
+  <g transform="translate(320,110)">
+    <rect width="250" height="250" rx="60" fill="#F7F6F1"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="none" stroke="#1F3D2B" stroke-width="4" stroke-linecap="round" d="M14 78A40 40 0 0 1 94 78"/>
+      <path fill="none" stroke="#1F3D2B" stroke-width="4" stroke-linecap="round" d="M24 78A30 30 0 0 1 84 78"/>
+      <path fill="#1F3D2B" d="M34 52L74 52L69 78L39 78Z"/>
+      <path fill="#1F3D2B" d="M45 50C45 40 63 40 63 50L60.5 50C60.5 42.4 57.6 39 54 39C50.4 39 47.5 42.4 47.5 50Z"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">B · Basket with radar</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Discovery: proximity rings around a basket.</text>
+  </g>
+
+  <!-- C · Pin-shaped bag -->
+  <g transform="translate(600,110)">
+    <rect width="250" height="250" rx="60" fill="#F7F6F1"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="#1F3D2B" d="M36 46L72 46L72 60C72 74 54 88 54 88C54 88 36 74 36 60Z"/>
+      <path fill="none" stroke="#1F3D2B" stroke-width="6" stroke-linecap="round" d="M45 46C45 30 63 30 63 46"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">C · Pin-shaped bag</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Abstract: a grocery bag that is also a pin.</text>
+  </g>
+
+  <!-- D · C pin monogram -->
+  <g transform="translate(880,110)">
+    <rect width="250" height="250" rx="60" fill="#F7F6F1"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="#1F3D2B" d="M54 20C39.6 20 28 31.6 28 46C28 64 54 88 54 88C54 88 80 64 80 46C80 31.6 68.4 20 54 20Z"/>
+      <path fill="none" stroke="#F7F6F1" stroke-width="8" stroke-linecap="round" d="M64 36A12 12 0 1 0 64 54"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">D · C pin monogram</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Brand-first: initial carved into the pin.</text>
+  </g>
+</svg>

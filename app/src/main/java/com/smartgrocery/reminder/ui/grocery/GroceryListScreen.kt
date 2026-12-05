@@ -1,5 +1,6 @@
 package com.smartgrocery.reminder.ui.grocery
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,7 +52,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.smartgrocery.reminder.data.database.GroceryItemEntity
+import com.smartgrocery.reminder.ui.theme.headingColor
 
 @Composable
 fun GroceryListScreen(
@@ -65,6 +68,7 @@ fun GroceryListScreen(
 
     var showNewListDialog by remember { mutableStateOf(false) }
     var newListName by remember { mutableStateOf("") }
+    var showClearPurchasedDialog by remember { mutableStateOf(false) }
 
     val unpurchased = items.filter { !it.isPurchased }
     val purchased = items.filter { it.isPurchased }
@@ -87,15 +91,21 @@ fun GroceryListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(start = 24.dp, end = 24.dp, top = 24.dp)
         ) {
+            Text(
+                text = "YOUR LISTS",
+                style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = "Grocery Lists",
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.headingColor
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Horizontal list selector + "+ New List" chip
             LazyRow(
@@ -129,8 +139,10 @@ fun GroceryListScreen(
             if (items.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -146,7 +158,7 @@ fun GroceryListScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "This list is empty",
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.headlineSmall
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
@@ -183,12 +195,12 @@ fun GroceryListScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Purchased (${purchased.size})",
-                                    style = MaterialTheme.typography.titleMedium,
+                                    text = "PURCHASED (${purchased.size})",
+                                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                TextButton(onClick = { viewModel.clearPurchased() }) {
-                                    Text("Clear Purchased")
+                                TextButton(onClick = { showClearPurchasedDialog = true }) {
+                                    Text("Clear purchased")
                                 }
                             }
                         }
@@ -208,6 +220,35 @@ fun GroceryListScreen(
                 }
             }
         }
+    }
+
+    if (showClearPurchasedDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearPurchasedDialog = false },
+            title = { Text("Clear purchased items?") },
+            text = {
+                Text(
+                    "${purchased.size} purchased ${
+                        if (purchased.size == 1) "item" else "items"
+                    } will be removed from this list. This can't be undone."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        viewModel.clearPurchased()
+                        showClearPurchasedDialog = false
+                    }
+                ) {
+                    Text("Clear")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearPurchasedDialog = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 
     if (showNewListDialog) {
@@ -255,7 +296,7 @@ private fun GroceryItemCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(
             containerColor = if (item.isPurchased) {
                 MaterialTheme.colorScheme.background
@@ -263,7 +304,8 @@ private fun GroceryItemCard(
                 MaterialTheme.colorScheme.surface
             }
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (item.isPurchased) 0.dp else 1.dp)
+        border = if (item.isPurchased) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
@@ -296,7 +338,7 @@ private fun GroceryItemCard(
                         Text(
                             text = "• ${item.quantity}",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     if (!item.notifyEnabled) {

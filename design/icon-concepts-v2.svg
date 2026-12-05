@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="430" viewBox="0 0 1160 430">
+  <defs>
+    <linearGradient id="forest" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2C6B41"/>
+      <stop offset="1" stop-color="#12301D"/>
+    </linearGradient>
+    <linearGradient id="citrus" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFD166"/>
+      <stop offset="1" stop-color="#F09A2E"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#CFEBD3"/>
+      <stop offset="1" stop-color="#9CCBA6"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFBF2"/>
+      <stop offset="1" stop-color="#F3E9D6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1160" height="430" fill="#FFFFFF"/>
+  <text x="40" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#1A1C18">NearCart — launcher icons, second pass</text>
+  <text x="40" y="78" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="14" fill="#5E635C">Bolder silhouettes and saturated tiles so the icon competes on a home screen. All glyphs stay readable at 48 dp.</text>
+
+  <!-- 1 · Forest pin-basket -->
+  <g transform="translate(40,110)">
+    <rect width="250" height="250" rx="60" fill="url(#forest)"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="#FFF9EE" fill-rule="evenodd" d="M54 18C38.8 18 26.5 30.3 26.5 45.5C26.5 64 54 90 54 90C54 90 81.5 64 81.5 45.5C81.5 30.3 69.2 18 54 18ZM45 41.5C45 36.2 49 32.5 54 32.5C59 32.5 63 36.2 63 41.5L60.5 41.5C60.5 37.9 57.6 35 54 35C50.4 35 47.5 37.9 47.5 41.5ZM42.5 43.5L65.5 43.5L62.2 61L45.8 61Z"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">1 · Forest pin</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Premium, high contrast, unmistakably a pin.</text>
+  </g>
+
+  <!-- 2 · Citrus bag-pin -->
+  <g transform="translate(320,110)">
+    <rect width="250" height="250" rx="60" fill="url(#citrus)"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="#1F3D2B" d="M35 45L73 45L73 60C73 75 54 89 54 89C54 89 35 75 35 60Z"/>
+      <path fill="none" stroke="#1F3D2B" stroke-width="6.5" stroke-linecap="round" d="M44 45C44 28 64 28 64 45"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">2 · Citrus bag</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Warm and food-like; stands out among utilities.</text>
+  </g>
+
+  <!-- 3 · Cart with bronze wheel -->
+  <g transform="translate(600,110)">
+    <rect width="250" height="250" rx="60" fill="url(#forest)"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="none" stroke="#FFF9EE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M24 32L36 32L46 66L78 66"/>
+      <path fill="#FFF9EE" d="M41 42L82 42L75 64L47 64Z"/>
+      <circle cx="51" cy="78" r="6" fill="#FFF9EE"/>
+      <circle cx="74" cy="78" r="6" fill="#E0A15E"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">3 · Cart</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Most instantly "grocery"; bronze pin-wheel nod.</text>
+  </g>
+
+  <!-- 4 · Cream tile, ink pin -->
+  <g transform="translate(880,110)">
+    <rect width="250" height="250" rx="60" fill="url(#cream)" stroke="#E6DAC6" stroke-width="2"/>
+    <svg x="23" y="23" width="204" height="204" viewBox="0 0 108 108">
+      <path fill="#1F3D2B" d="M54 20C39.6 20 28 31.6 28 46C28 64 54 88 54 88C54 88 80 64 80 46C80 31.6 68.4 20 54 20Z"/>
+      <path fill="#FBF3E4" d="M45 42C45 36.7 49 33 54 33C59 33 63 36.7 63 42L60.5 42C60.5 38.4 57.6 35.5 54 35.5C50.4 35.5 47.5 38.4 47.5 42Z"/>
+      <path fill="#FBF3E4" d="M43 44L65 44L62 61L46 61Z"/>
+      <circle cx="54" cy="70" r="3.5" fill="#C07A3A"/>
+    </svg>
+    <text x="0" y="292" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="17" font-weight="600" fill="#1A1C18">4 · Paper &amp; ink</text>
+    <text x="0" y="314" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="13" fill="#5E635C">Matches the app's editorial palette.</text>
+  </g>
+</svg>

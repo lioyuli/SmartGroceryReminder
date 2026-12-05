@@ -18,8 +18,8 @@
 | **Phase 4** | Smart Shop-Category Matching Engine, Starter Rules, Category & Rule Manager, Matching Tester | **Done & Tested** |
 | **Phase 5** | Location Integration: Permissions, OpenStreetMap Overpass (+ Photon Fallback) with 24h/2km Cache, Favourite & Manual Shops, 25-Shop Priority Geofencing, WorkManager Refresh | **Done & Tested** (Found 12 shops on Xiaomi 11T) |
 | **Phase 6** | Notification System: Shop Reminder Channel, Notification Preview, Cooldown + Remaining-Item Duplicate Prevention, Recent Reminder History | **Done** |
-| **Phase 7** | Real-World Testing & Optimisation (Walking/driving near shops, Xiaomi battery-saver check, bug fixes) | **Next Up** |
-| **Phase 8** | Privacy & Google Play Compliance (Privacy Policy hosting, Data Safety, App Icon, Store Screenshots, Background Location Video) | **Pending** |
+| **Phase 7** | Real-World Testing & Optimisation (Walking/driving near shops, Xiaomi battery-saver check, bug fixes) | **Done** — device testing on Xiaomi 11T & Vivo X90 Pro+, UI/branding, duplicate grouping |
+| **Phase 8** | Privacy & Google Play Compliance (Privacy Policy hosting, Data Safety, App Icon, Store Screenshots, Background Location Video) | **In Progress** — policy, data safety, listing, icon & feature graphic drafted; hosting, screenshots and video outstanding |
 | **Phase 9** | Google Play Publication (Signed AAB, Play Console setup, 14-day Closed Test, Production Release) | **Pending** |
 | **Phase 10** | Future Improvements (Dark mode, cloud sync, barcode scanner, etc.) | **Postponed to v2.0+** |
 
@@ -31,6 +31,14 @@
 | :--- | :--- | :--- |
 | 2026-12-05 | Map & Google Search converted to compact `FilledTonalIconButton`s in the expanded shop card, freeing space for **Save Custom / Edit Custom** | `ui/nearby/NearbyShopsScreen.kt` |
 | 2026-12-05 | Refresh button converted to a fixed `40.dp` `FilledTonalIconButton` (icon ⇄ `20.dp` spinner, no text), matching the Map/Search icon buttons and freeing header width. Title kept `weight(1f)` + `maxLines = 1` ellipsis so no device can squeeze or reflow the button | `ui/nearby/NearbyShopsScreen.kt` |
+| 2026-12-05 | **Renamed to NearCart** (launcher label `strings.xml`, Home masthead + tagline). Package/application ID stays `com.smartgrocery.reminder` (only the label changed). Added launcher icon (**concept 3, chosen**): adaptive `ic_launcher` / `ic_launcher_round`, forest gradient background (`#2C6B41`→`#12301D`), cream shopping cart with bronze front wheel, plus `ic_launcher_monochrome` and `mipmap-anydpi-v33` for Android 13 themed icons. Play Store 512×512 PNG exported to `design/nearcart-icon-512.png`; alternative concepts remain in `design/icon-concepts-v2.svg` | `strings.xml`, `AndroidManifest.xml`, `res/drawable`, `res/mipmap-anydpi-v26`, `design/icon-concepts.svg` |
+| 2026-12-05 | Battery note moved from a stray paragraph under the Nearby card into the **Status card**, directly under the monitoring line, and reworded to say what happens and why: "Android may hold an alert for a minute or two to save battery, so reminders can arrive just after you pass the shop." | `HomeScreen.kt` |
+| 2026-12-05 | **Home hybrid layout**: divider-only "newspaper" Home replaced with editorial **sheets** — flat cards, 1dp hairlines, 14dp radius — for Status, Shopping and Nearby, keeping the eyebrow + serif masthead and the paper palette. Lists/Nearby/Settings keep the same sheet treatment | `HomeScreen.kt` |
+| 2026-12-05 | **Editorial-minimal redesign**: warm bone paper (#F7F6F1), white sheets, forest ink (#1F3D2B, 11:1) and bronze accent (#8A5A2B, 5.4:1); system **serif** for screen headings, sans for body; uppercase letter-spaced eyebrows; flat cards with 1dp hairlines instead of elevation; 24dp margins; corners reduced to 4/8/10/14/20. Home rebuilt from card stack into divider-separated sections (Status / Shopping / Nearby / footnote); Lists, Nearby and Settings adopt the same sheet + eyebrow treatment | `ui/theme/*`, `HomeScreen.kt`, `GroceryListScreen.kt`, `NearbyShopsScreen.kt`, `SettingsScreen.kt` |
+| 2026-12-05 | **Dark theme fully neutralised**: dark scheme no longer contains any green. Buttons, selected chips, nav-bar indicator, cards and surfaces now use neutral greys (`#E4E4DF` primary on `#121212`, containers `#2F2F2C`/`#31312E`), with amber tertiary kept for favourites only. All pairs ≥ 5.8:1 (body 14.69:1, secondary 8.75:1). Light theme keeps the forest-green brand | `ui/theme/Color.kt`, `ui/theme/Theme.kt` |
+| 2026-12-05 | **Dark-mode typography**: screen titles, the Home summary count and section headers use a new `ColorScheme.headingColor` (brand green in light, plain foreground in dark) so headings no longer render mint-green; dark body greys neutralised (`#E9E9E6` / `#B5B8B3`, 14.25:1 and 8.64:1) to remove the green cast; secondary accent text moved to `onSurfaceVariant` | `Theme.kt`, `Color.kt`, all four tab screens |
+| 2026-12-05 | **Faster page transitions**: `NavHost` overrides the default 700 ms fade with a 180/140 ms cross-fade (enter/exit, including pop), so tab switches feel immediate | `AppNavigation.kt` |
+| 2026-12-05 | **Design pass (Apple HIG principles, crafted Material 3)**: full semantic palette in `Color.kt` (all body text ≥ 7:1, icons ≥ 3:1 — the old amber star at 2.7:1 moved to the `tertiary` role), complete type scale in `Type.kt` (11sp floor, consistent weights), shape tokens in `Theme.kt` (8/12/16/24). Fixed status-card contrast pairs on Home, pluralised counts, added a confirmation for **Clear purchased**, made Nearby and Settings chips wrap with `FlowRow` (no clipping at 360dp/large font), and updated empty-state copy | `ui/theme/*`, `HomeScreen.kt`, `GroceryListScreen.kt`, `NearbyShopsScreen.kt`, `SettingsScreen.kt` |
 | 2026-12-05 | **Duplicate shop grouping**: same-named shops within 50 m (`ShopRepository.DUPLICATE_SHOP_RADIUS_METERS`) collapse into one Nearby card showing "N branches • nearest X". Tapping the card lists every branch with its own distance, address, **map** and **favourite** buttons (plus delete for manual branches), so the 2nd/3rd nearest branch is still reachable; header Map/Search/Edit act on the highest-priority branch. Geofence planning applies the same 50 m/name dedupe so one visit can't fire two notifications for the same place | `NearbyShopsScreen.kt`, `GeofenceManager.kt`, `ShopRepository.kt` |
 | 2026-12-05 | Shop distances now available immediately after launch: `ShopViewModel` seeds `userLat/userLng` from `AppPreferences.lastRefresh*`, so cards show **m/km away** instead of falling back to a label. Fallback is now "Distance unavailable" (or "Your custom shop") when no position has ever been recorded | `ShopViewModel.kt`, `NearbyShopsScreen.kt` |
 | 2026-12-05 | Nearby shop cards: fallback subtitle changed from "Saved shop"/"Manual shop" to **"Found nearby"** / **"Your custom shop"**. The old wording wrongly implied the user saved OSM shops; the label only appears when no distance is known yet | `ui/nearby/NearbyShopsScreen.kt` |
@@ -40,7 +48,33 @@
 
 ---
 
-## 3. Locked-In Architecture & Key Decisions
+## 3. Phase 8 — Privacy & Play Compliance
+
+Everything needed for **App content** and the store listing is drafted in `docs/`. Replace the two placeholders (`[DEVELOPER NAME]`, `[CONTACT EMAIL]`) before publishing.
+
+| Deliverable | File | Status |
+| :--- | :--- | :--- |
+| Privacy policy (source) | `docs/privacy-policy.md` | Draft complete |
+| Privacy policy (hostable page) | `docs/privacy-policy.html` | Ready for GitHub Pages |
+| Play listing copy | `docs/play-store-listing.md` | Complete |
+| Data safety answers + background-location justification | `docs/data-safety.md` | Complete |
+| Screenshot list + video script | `docs/screenshots-and-video.md` | Complete |
+| App icon 512 | `design/nearcart-icon-512.png` | Done |
+| Feature graphic 1024×500 | `design/feature-graphic-1024x500.png` | Done |
+| In-app background location disclosure | `LocationSettingsScreen.kt` | Done (NearCart wording, accurate data statement) |
+
+**Outstanding for Phase 8**
+
+- [ ] Host `privacy-policy.html` publicly (e.g. GitHub Pages on this repo) and put the URL in Play Console.
+- [ ] Fill developer name / contact email in policy, listing and console.
+- [ ] Capture 6–8 phone screenshots at 1080 × 2160 (raw 1080 × 2400 exceeds Play's 2:1 limit).
+- [ ] Record the 30–90 s background-location video, upload unlisted, attach to the Location declaration.
+- [ ] Complete every **App content** form in Play Console using `docs/data-safety.md`.
+- [ ] Confirm the privacy policy URL is reachable before submitting the declaration.
+
+---
+
+## 4. Locked-In Architecture & Key Decisions
 
 - **Offline-First Local Storage:** Room Database (`smart_grocery_db`, version 3 with `MIGRATION_1_2` + `MIGRATION_2_3` to preserve user data across upgrades) + `SharedPreferences` (`AppPreferences`). No backend or user login required for v1.0.
 - **UI & Theme:** Jetpack Compose + Material 3 Light & Dark Themes (Forest Green `#1B5E20` / Soft Mint Green `#A5D6A7`), user-selectable **Appearance** in Settings (**Phone Default**, **Light**, **Dark**), and 4-tab bottom navigation (`Home`, `Lists`, `Nearby`, `Settings`).
@@ -51,7 +85,7 @@
 
 ---
 
-## 4. Project File Structure
+## 5. Project File Structure
 
 ```text
 SmartGroceryReminder/app/src/main/
@@ -106,7 +140,7 @@ SmartGroceryReminder/app/src/main/
 
 ---
 
-## 5. How to Continue in a New Chat
+## 6. How to Continue in a New Chat
 
 To continue in a new chat, share this file (`PROJECT_STATUS.md`) and say:
 > *"We are at **Phase 7: Real-World Testing & Optimisation** of `SmartGroceryReminder`. Please guide me through testing background geofence notifications on my Xiaomi 11T (including battery settings), and then move to Phase 8 (Privacy Policy & Store Assets) and Phase 9 (Google Play Publication)."*

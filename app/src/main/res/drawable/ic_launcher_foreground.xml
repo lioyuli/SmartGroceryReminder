@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NearCart mark: a cream shopping cart with a bronze pin wheel. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Handle -->
+    <path
+        android:pathData="M26,34 L38,34 L48,66 L78,66"
+        android:strokeColor="#FFF9EE"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Basket -->
+    <path
+        android:fillColor="#FFF9EE"
+        android:pathData="M43,44 L83,44 L76,64 L49,64 Z" />
+
+    <!-- Wheels: the front one is the map pin nod -->
+    <path
+        android:fillColor="#FFF9EE"
+        android:pathData="M45,78a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />
+    <path
+        android:fillColor="#E0A15E"
+        android:pathData="M68,78a6,6 0 1,0 12,0a6,6 0 1,0 -12,0" />
+</vector>

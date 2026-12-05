@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.smartgrocery.reminder.data.models.ProductCategories
 import com.smartgrocery.reminder.data.models.ShopMatcher
 import com.smartgrocery.reminder.ui.grocery.GroceryViewModel
+import com.smartgrocery.reminder.ui.theme.headingColor
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -147,7 +148,7 @@ fun CategoryManagementScreen(
                                 Text(
                                     text = "If you approach a $selectedTestShopCategory:",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.headingColor
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 if (matchedTestItems.isEmpty()) {

@@ -1,8 +1,10 @@
 package com.smartgrocery.reminder.ui.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,8 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Store
@@ -21,7 +23,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -29,9 +30,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.smartgrocery.reminder.ui.grocery.GroceryViewModel
 import com.smartgrocery.reminder.ui.nearby.LocationHealthState
 import com.smartgrocery.reminder.ui.nearby.ShopViewModel
+import com.smartgrocery.reminder.ui.theme.headingColor
 
 @Composable
 fun HomeScreen(
@@ -53,163 +56,190 @@ fun HomeScreen(
     val favouriteCount = shops.count { it.isFavourite }
     val neededShopCategories = unpurchasedItems.flatMap { it.shopCategories }.distinct()
 
+    val statusIsActive = health == LocationHealthState.ACTIVE_MONITORING
+    val statusOnContainer = if (statusIsActive) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSecondaryContainer
+    }
+
+    val itemCount = unpurchasedItems.size
+    val itemWord = if (itemCount == 1) "item" else "items"
+    val listWord = if (lists.size == 1) "list" else "lists"
+    val shopWord = if (shops.size == 1) "shop" else "shops"
+    val favouriteWord = if (favouriteCount == 1) "favourite" else "favourites"
+
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        // Masthead keeps the editorial voice
         item {
-            Text(
-                text = "Smart Grocery Reminder",
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Column {
+                Eyebrow("Smart grocery")
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "NearCart",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.headingColor
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Grocery reminders when you're near a shop.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
-        // Location Health Indicator Card
+        // Status sheet
         item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onNavigateToLocationSettings),
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(
-                    containerColor = if (health == LocationHealthState.ACTIVE_MONITORING) {
+                    containerColor = if (statusIsActive) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.secondaryContainer
                     }
-                )
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.LocationOn,
-                            contentDescription = "Location status",
-                            tint = MaterialTheme.colorScheme.primary
+                            contentDescription = null,
+                            tint = statusOnContainer
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Location Health: ${health.label}",
+                                text = health.label,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = statusOnContainer
                             )
                             Text(
-                                text = if (health == LocationHealthState.ACTIVE_MONITORING) {
-                                    "Monitoring $activeGeofenceCount priority shop(s) • $favouriteCount favourite(s)"
+                                text = if (statusIsActive) {
+                                    val monitored = if (activeGeofenceCount == 1) "shop" else "shops"
+                                    "Monitoring $activeGeofenceCount priority $monitored · $favouriteCount $favouriteWord"
                                 } else {
                                     health.detail
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = statusOnContainer
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    // Explain the delay next to the status it affects, in plain words.
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Android may hold an alert for a minute or two to save battery, so reminders can arrive just after you pass the shop.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = statusOnContainer
+                    )
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (remindersEnabled && !isPaused) {
-                            OutlinedButton(
-                                onClick = { shopViewModel.pauseRemindersForHours(2) },
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text("Pause 2h")
-                            }
-                        } else if (remindersEnabled && isPaused) {
-                            Button(
-                                onClick = { shopViewModel.resumeReminders() },
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text("Resume Reminders")
-                            }
-                        } else {
-                            Button(
-                                onClick = onNavigateToLocationSettings,
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text("Set Up Reminders")
-                            }
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    when {
+                        remindersEnabled && !isPaused -> OutlinedButton(
+                            onClick = { shopViewModel.pauseRemindersForHours(2) },
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text("Pause for 2 hours")
+                        }
+
+                        remindersEnabled && isPaused -> Button(
+                            onClick = { shopViewModel.resumeReminders() },
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text("Resume reminders")
+                        }
+
+                        else -> Button(
+                            onClick = onNavigateToLocationSettings,
+                            shape = MaterialTheme.shapes.medium
+                        ) {
+                            Text("Set up reminders")
                         }
                     }
                 }
             }
         }
 
-        // Live Grocery Summary Card
+        // Shopping sheet
         item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onNavigateToLists),
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ShoppingCart,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary
                         )
-                        Text(
-                            text = "Shopping Summary",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Eyebrow("Shopping")
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "${unpurchasedItems.size} item(s) to buy across ${lists.size} list(s)",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary
+                        text = "$itemCount $itemWord to buy",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    if (neededShopCategories.isNotEmpty()) {
-                        Text(
-                            text = "Shops to watch for: ${neededShopCategories.joinToString(", ")}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        Text(
-                            text = "All caught up! Add items to your list to start matching nearby shops.",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Text(
+                        text = if (neededShopCategories.isEmpty()) {
+                            "Across ${lists.size} $listWord. Add items to start matching shops."
+                        } else {
+                            "Across ${lists.size} $listWord · ${neededShopCategories.joinToString(", ")}"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
                         onClick = onNavigateToLists,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = MaterialTheme.shapes.medium
                     ) {
-                        Text("Open Grocery Lists")
+                        Text("Open lists")
                     }
                 }
             }
         }
 
-        // Nearby & Favourite Shops Quick Card
+        // Nearby sheet
         item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(onClick = onNavigateToNearby),
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.large,
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Store,
@@ -218,32 +248,33 @@ fun HomeScreen(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Nearby & Favourite Shops",
-                            style = MaterialTheme.typography.titleMedium
+                            text = "Nearby",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${shops.size} saved shop(s) • $favouriteCount favourite(s). Tap to view or add manually.",
+                            text = "${shops.size} $shopWord · $favouriteCount $favouriteWord",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
 
-        item {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = "Tip: Android geofencing is battery-optimized and does not guarantee instant alerts—reminders usually arrive within 1–2 minutes of approaching a shop.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
-        }
     }
+}
+
+@Composable
+private fun Eyebrow(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

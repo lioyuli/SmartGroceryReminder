@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,14 +56,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.smartgrocery.reminder.data.database.ShopEntity
 import com.smartgrocery.reminder.data.models.ShopMatcher
 import com.smartgrocery.reminder.data.repositories.ShopRepository
 import com.smartgrocery.reminder.location.geofencing.GeofenceManager
 import com.smartgrocery.reminder.ui.grocery.GroceryViewModel
-import com.smartgrocery.reminder.ui.theme.WarmAmber
 import kotlin.math.roundToInt
+import com.smartgrocery.reminder.ui.theme.headingColor
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NearbyShopsScreen(
     shopViewModel: ShopViewModel,
@@ -128,21 +131,28 @@ fun NearbyShopsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(start = 24.dp, end = 24.dp, top = 20.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Nearby & Favourites",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "SHOPS",
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.6.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Nearby",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.headingColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
 
                 FilledTonalIconButton(
                     onClick = {
@@ -184,6 +194,7 @@ fun NearbyShopsScreen(
                     Text(
                         text = statusMessage!!,
                         style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                         modifier = Modifier.padding(10.dp)
                     )
                 }
@@ -191,7 +202,10 @@ fun NearbyShopsScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 FilterChip(
                     selected = filterMode == 0,
                     onClick = { filterMode = 0 },
@@ -214,8 +228,10 @@ fun NearbyShopsScreen(
             if (displayedShops.isEmpty()) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
@@ -230,7 +246,7 @@ fun NearbyShopsScreen(
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "Tap Refresh above to find nearby supermarkets, pharmacies, and bakeries—or tap + Custom Shop below to add any shop by name.",
+                            text = "Tap the refresh button above to find nearby supermarkets, pharmacies and bakeries, or use + Custom Shop to add any shop by name.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -320,11 +336,12 @@ private fun ShopCard(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { expanded = !expanded },
-        shape = RoundedCornerShape(16.dp),
+        shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
@@ -360,7 +377,7 @@ private fun ShopCard(
                     Icon(
                         imageVector = if (shop.isFavourite) Icons.Filled.Star else Icons.Outlined.StarBorder,
                         contentDescription = "Toggle favourite",
-                        tint = if (shop.isFavourite) WarmAmber else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = if (shop.isFavourite) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -402,7 +419,9 @@ private fun ShopCard(
                 text = if (matchingItemNames.isEmpty()) {
                     "No matching items on your current lists"
                 } else {
-                    "${matchingItemNames.size} matching item(s) — tap to view"
+                    "${matchingItemNames.size} matching ${
+                        if (matchingItemNames.size == 1) "item" else "items"
+                    } — tap to view"
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (matchingItemNames.isEmpty()) {
@@ -424,7 +443,7 @@ private fun ShopCard(
                             Text(
                                 text = "Branches nearby — open the one you want:",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             branches.forEach { (branch, distance) ->
                                 Row(
@@ -465,7 +484,7 @@ private fun ShopCard(
                                                 "Mark branch as favourite"
                                             },
                                             tint = if (branch.isFavourite) {
-                                                WarmAmber
+                                                MaterialTheme.colorScheme.tertiary
                                             } else {
                                                 MaterialTheme.colorScheme.onSurfaceVariant
                                             }
@@ -489,7 +508,7 @@ private fun ShopCard(
                             Text(
                                 text = "Items you might find here:",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             matchingItemNames.forEach { itemName ->
                                 Text(text = "• $itemName", style = MaterialTheme.typography.bodyMedium)

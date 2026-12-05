@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NearCart — Privacy Policy</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 48px 20px 72px;
+    background: #F7F6F1; color: #1A1C18;
+    font: 16px/1.65 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
+    color: #5E635C; margin: 0 0 10px;
+  }
+  h1 { font: 400 34px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 6px; color: #1F3D2B; }
+  .meta { color: #5E635C; font-size: 14px; margin: 0 0 28px; }
+  h2 {
+    font: 400 21px/1.3 Georgia, "Times New Roman", serif;
+    margin: 34px 0 10px; padding-top: 18px; border-top: 1px solid #DDD9CE;
+  }
+  h3 { font-size: 15px; margin: 20px 0 6px; }
+  p, li { color: #2A2E28; }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #DDD9CE; vertical-align: top; }
+  th { font-weight: 600; color: #1F3D2B; }
+  .summary { background: #E8EDE4; border-radius: 12px; padding: 18px 20px; }
+  .summary ul { margin: 0; }
+  code { background: #ECE9E1; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  footer { margin-top: 40px; color: #5E635C; font-size: 13px; }
+  a { color: #1F3D2B; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">NearCart</p>
+  <h1>Privacy Policy</h1>
+  <p class="meta">Last updated 5 December 2026 · App <code>com.smartgrocery.reminder</code> · Developer [DEVELOPER NAME] · [CONTACT EMAIL]</p>
+
+  <div class="summary">
+    <ul>
+      <li>No account, advertising, analytics or crash-reporting service.</li>
+      <li>Lists, shops, settings and notification history stay on your device.</li>
+      <li>Location is used to find shops and trigger reminders; coordinates go to OpenStreetMap services for lookup, are not stored by us, and are never sold.</li>
+      <li>You can stop location use in Settings or by uninstalling NearCart.</li>
+    </ul>
+  </div>
+
+  <h2>What the app handles</h2>
+  <h3>Grocery content</h3>
+  <p>List names, item names, quantities, notes, categories, selected shops and purchase state, stored in a local database on your device.</p>
+  <h3>Shops you save</h3>
+  <p>Names, addresses, coordinates, categories and favourite status, including shops you add yourself. Stored locally.</p>
+  <h3>Location</h3>
+  <p>With your permission, NearCart reads your device location (approximate and precise) to search for shops near you, create geofences around shops that match your list, and send a reminder when you enter one. While reminders are enabled, location is also read in the background because Android can only fire a geofence if it may check your position; the app requests this only after an in-app explanation and your explicit choice. The most recent coordinates are cached on your device so distances appear at launch and are replaced on the next refresh.</p>
+  <h3>Notification history</h3>
+  <p>A local record of reminders already shown per shop, used to avoid repeats inside your cooldown window. You can clear it in Settings.</p>
+  <h3>Settings</h3>
+  <p>Reminder state, pause, trigger radius, cooldown, theme and appearance, stored locally in app preferences.</p>
+
+  <h2>What leaves your device</h2>
+  <p>NearCart has no backend and no user accounts. Data leaves the device only in these cases:</p>
+  <table>
+    <thead><tr><th>Destination</th><th>What is sent</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>OpenStreetMap Overpass mirrors (<code>overpass-api.de</code>, <code>overpass.kumi.systems</code>, <code>maps.mail.ru</code>)</td><td>A bounding box around your position and shop-type filters</td><td>Find supermarkets, pharmacies and similar shops near you</td></tr>
+      <tr><td>Photon (<code>photon.komoot.io</code>)</td><td>Search text and/or a position bias</td><td>Fallback shop search and locating custom shops</td></tr>
+      <tr><td>Android <code>Geocoder</code> (Google Play services or your device maker)</td><td>An address or place name</td><td>Fallback coordinate lookup</td></tr>
+      <tr><td>Google Maps or your browser</td><td>A shop's coordinates or name</td><td>Only when you tap Map, Search on Google or Open in Maps</td></tr>
+    </tbody>
+  </table>
+  <p>Requests use HTTPS. We do not operate those services, receive copies of your requests, or control how they handle data; each is governed by its own policy (OpenStreetMap Foundation, Komoot, Google). We do not sell, rent or share data for advertising and use no third-party analytics or ad SDKs.</p>
+
+  <h2>Permissions and why they are needed</h2>
+  <ul>
+    <li><strong>Precise and approximate location</strong> — find shops near you and show distance.</li>
+    <li><strong>Background location</strong> — deliver reminders while the app is closed. You can choose "While using the app" only.</li>
+    <li><strong>Notifications</strong> — show shop reminders. Optional; the app still works as a list without it.</li>
+    <li><strong>Internet</strong> — reach the lookup services above. Everything else works offline with saved shops.</li>
+  </ul>
+  <p>You can revoke any permission in Android Settings. Revoking location stops discovery and reminders but leaves your lists intact.</p>
+
+  <h2>Storage, retention and deletion</h2>
+  <p>All app data is local; we operate no server-side account or backup.</p>
+  <ul>
+    <li>Delete items or lists in the app; <em>Clear purchased</em> removes bought items after confirmation.</li>
+    <li><em>Clear history</em> in Settings removes the local notification log.</li>
+    <li>Uninstalling NearCart removes all local data, including the database and preferences.</li>
+    <li>If you have Android device backup enabled, your Google account may copy app data; that copy is controlled by you, not by us.</li>
+  </ul>
+  <p>Because we hold no data about you, uninstalling is the complete deletion path.</p>
+
+  <h2>Children</h2>
+  <p>NearCart is a general-audience shopping utility, not directed to children under 13, and we do not knowingly collect personal information from children.</p>
+
+  <h2>Security</h2>
+  <p>Network requests use HTTPS and local data is protected by Android's app sandbox. No storage or transmission method is perfectly secure, so keep your device lock enabled.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the date above changes and the new version is published at this URL. Material changes are noted in the app's release notes.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy or the app's data handling: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>.</p>
+
+  <footer>NearCart · This policy applies to the Android app distributed on Google Play.</footer>
+</main>
+</body>
+</html>

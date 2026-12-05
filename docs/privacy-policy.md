@@ -37,7 +37,7 @@ CartWayfinder has no backend and no user accounts. Data leaves the device only i
 
 | Destination | What is sent | Why |
 | :--- | :--- | :--- |
-| OpenStreetMap Overpass mirrors (`overpass-api.de`, `overpass.kumi.systems`, `maps.mail.ru`) | A bounding box around your position (derived coordinates) and shop-type filters | To find supermarkets, pharmacies, bakeries and similar shops near you |
+| OpenStreetMap Overpass mirrors (`overpass-api.de`, `overpass.kumi.systems`) | A bounding box around your position (derived coordinates) and shop-type filters | To find supermarkets, pharmacies, bakeries and similar shops near you |
 | Photon (`photon.komoot.io`) | Your search text and/or a position bias | Fallback shop search and "find real location" for custom shops |
 | Android `Geocoder` (provided by your device's Google Play services or OEM) | An address or place name | Fallback coordinate lookup |
 | Google Maps / your browser | A shop's coordinates or name | Only when you tap **Map**, **Search on Google** or **Open in Maps** |

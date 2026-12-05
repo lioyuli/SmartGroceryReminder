@@ -27,7 +27,7 @@ Only one category applies.
 
 Explanation to paste in the "Shared" description:
 
-> Coordinates (or a bounding box derived from them) are sent over HTTPS to OpenStreetMap-based services to find shops near the user: overpass-api.de, overpass.kumi.systems, maps.mail.ru, and photon.komoot.io. The developer receives no copy and stores nothing on a server. The data is used only to answer that request and is not used for advertising or analytics.
+> Coordinates (or a bounding box derived from them) are sent over HTTPS to OpenStreetMap-based services to find shops near the user: overpass-api.de, overpass.kumi.systems, and photon.komoot.io. The developer receives no copy and stores nothing on a server. The data is used only to answer that request and is not used for advertising or analytics.
 
 ### Everything else
 

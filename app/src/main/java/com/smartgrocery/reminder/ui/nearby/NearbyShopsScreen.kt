@@ -1,6 +1,7 @@
 package com.smartgrocery.reminder.ui.nearby
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -105,6 +106,9 @@ fun NearbyShopsScreen(
                 }
         )
     }
+
+    // Collapse duplicate map pins (same name, same spot) into single cards.
+    val groupedShops = remember(displayedShops) { groupNearbyShops(displayedShops) }
 
     Scaffold(
         floatingActionButton = {
@@ -252,43 +256,43 @@ fun NearbyShopsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(bottom = 88.dp)
                 ) {
-                    items(displayedShops, key = { it.id }) { shop ->
-                        val distance = if (userLat != null && userLng != null) {
-                            ShopRepository.distanceMeters(userLat!!, userLng!!, shop.latitude, shop.longitude)
-                        } else {
-                            null
+                    items(groupedShops, key = { group -> group.minOf { it.id } }) { group ->
+                        val primary = group.first()
+                        val branches = group.map { branch ->
+                            val distance = if (userLat != null && userLng != null) {
+                                ShopRepository.distanceMeters(
+                                    userLat!!,
+                                    userLng!!,
+                                    branch.latitude,
+                                    branch.longitude
+                                )
+                            } else {
+                                null
+                            }
+                            branch to distance
                         }
-                        val matchingItems = ShopMatcher.matchItemsForShop(
-                            shopName = shop.name,
-                            shopCategories = shop.shopCategories,
-                            unpurchasedItems = unpurchasedItems
-                        )
+                        val matchingItems = group
+                            .flatMap { branch ->
+                                ShopMatcher.matchItemsForShop(
+                                    shopName = branch.name,
+                                    shopCategories = branch.shopCategories,
+                                    unpurchasedItems = unpurchasedItems
+                                )
+                            }
+                            .distinctBy { it.id }
+
                         ShopCard(
-                            shop = shop,
-                            distanceMeters = distance,
+                            shop = primary,
+                            branches = branches,
                             matchingItemNames = matchingItems.map { it.name },
-                            onToggleFavourite = { shopViewModel.toggleFavourite(shop) },
-                            onEdit = {
-                                shopViewModel.startEditingShop(shop)
-                                onEditManualShop(shop)
+                            onToggleFavourite = { target -> shopViewModel.toggleFavourite(target) },
+                            onEdit = { target ->
+                                shopViewModel.startEditingShop(target)
+                                onEditManualShop(target)
                             },
-                            onOpenInMap = {
-                                val label = Uri.encode(shop.name)
-                                val geoUri = Uri.parse("geo:${shop.latitude},${shop.longitude}?q=${shop.latitude},${shop.longitude}($label)")
-                                val mapIntent = Intent(Intent.ACTION_VIEW, geoUri)
-                                try {
-                                    context.startActivity(mapIntent)
-                                } catch (_: Exception) {
-                                    val webUri = Uri.parse("https://www.openstreetmap.org/?mlat=${shop.latitude}&mlon=${shop.longitude}#map=18/${shop.latitude}/${shop.longitude}")
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
-                                }
-                            },
-                            onGoogleSearch = {
-                                val query = listOf(shop.name, shop.address).filter { it.isNotBlank() }.joinToString(" ")
-                                val searchUri = Uri.parse("https://www.google.com/search?q=${Uri.encode(query)}")
-                                context.startActivity(Intent(Intent.ACTION_VIEW, searchUri))
-                            },
-                            onDelete = { shopViewModel.deleteShop(shop) }
+                            onOpenInMap = { target -> openShopInMap(context, target) },
+                            onGoogleSearch = { target -> searchShopOnGoogle(context, target) },
+                            onDelete = { target -> shopViewModel.deleteShop(target) }
                         )
                     }
                 }
@@ -301,13 +305,14 @@ fun NearbyShopsScreen(
 @Composable
 private fun ShopCard(
     shop: ShopEntity,
-    distanceMeters: Float?,
+    /** Every shop merged into this card, nearest-ready distance included. First entry is the primary. */
+    branches: List<Pair<ShopEntity, Float?>>,
     matchingItemNames: List<String>,
-    onToggleFavourite: () -> Unit,
-    onEdit: () -> Unit,
-    onOpenInMap: () -> Unit,
-    onGoogleSearch: () -> Unit,
-    onDelete: () -> Unit
+    onToggleFavourite: (ShopEntity) -> Unit,
+    onEdit: (ShopEntity) -> Unit,
+    onOpenInMap: (ShopEntity) -> Unit,
+    onGoogleSearch: (ShopEntity) -> Unit,
+    onDelete: (ShopEntity) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -329,18 +334,29 @@ private fun ShopCard(
                         text = shop.name,
                         style = MaterialTheme.typography.titleMedium
                     )
-                    val distText = distanceMeters?.let {
-                        if (it < 1000f) "${it.roundToInt()} m away" else String.format("%.1f km away", it / 1000f)
-                    } ?: if (shop.isManual) "Your custom shop" else "Found nearby"
+                    val nearestDistance = branches.mapNotNull { it.second }.minOrNull()
+                    val distText = if (branches.size > 1) {
+                        buildString {
+                            append("${branches.size} branches")
+                            nearestDistance?.let { append(" • nearest ${formatDistance(it)}") }
+                        }
+                    } else {
+                        formatDistance(nearestDistance)
+                            ?: if (shop.isManual) "Your custom shop" else "Distance unavailable"
+                    }
 
                     Text(
-                        text = if (shop.address.isNotBlank()) "$distText • ${shop.address}" else distText,
+                        text = if (branches.size == 1 && shop.address.isNotBlank()) {
+                            "$distText • ${shop.address}"
+                        } else {
+                            distText
+                        },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                IconButton(onClick = onToggleFavourite) {
+                IconButton(onClick = { onToggleFavourite(shop) }) {
                     Icon(
                         imageVector = if (shop.isFavourite) Icons.Filled.Star else Icons.Outlined.StarBorder,
                         contentDescription = "Toggle favourite",
@@ -348,8 +364,8 @@ private fun ShopCard(
                     )
                 }
 
-                if (shop.isManual) {
-                    IconButton(onClick = onDelete) {
+                if (branches.size == 1 && shop.isManual) {
+                    IconButton(onClick = { onDelete(shop) }) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Delete manual shop",
@@ -365,7 +381,7 @@ private fun ShopCard(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                shop.shopCategories.forEach { cat ->
+                branches.flatMap { it.first.shopCategories }.distinct().forEach { cat ->
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = MaterialTheme.colorScheme.primaryContainer
@@ -404,6 +420,71 @@ private fun ShopCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(10.dp)) {
+                        if (branches.size > 1) {
+                            Text(
+                                text = "Branches nearby — open the one you want:",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                            branches.forEach { (branch, distance) ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = formatDistance(distance) ?: "Location saved",
+                                            style = MaterialTheme.typography.bodyMedium
+                                        )
+                                        if (branch.address.isNotBlank()) {
+                                            Text(
+                                                text = branch.address,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    IconButton(onClick = { onOpenInMap(branch) }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Map,
+                                            contentDescription = "Open ${branch.name} in Map"
+                                        )
+                                    }
+                                    IconButton(onClick = { onToggleFavourite(branch) }) {
+                                        Icon(
+                                            imageVector = if (branch.isFavourite) {
+                                                Icons.Filled.Star
+                                            } else {
+                                                Icons.Outlined.StarBorder
+                                            },
+                                            contentDescription = if (branch.isFavourite) {
+                                                "Remove branch from favourites"
+                                            } else {
+                                                "Mark branch as favourite"
+                                            },
+                                            tint = if (branch.isFavourite) {
+                                                WarmAmber
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
+                                    if (branch.isManual) {
+                                        IconButton(onClick = { onDelete(branch) }) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Delete branch",
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+
                         if (matchingItemNames.isNotEmpty()) {
                             Text(
                                 text = "Items you might find here:",
@@ -419,13 +500,13 @@ private fun ShopCard(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            FilledTonalIconButton(onClick = onOpenInMap) {
+                            FilledTonalIconButton(onClick = { onOpenInMap(shop) }) {
                                 Icon(Icons.Default.Map, contentDescription = "Open in Map")
                             }
-                            FilledTonalIconButton(onClick = onGoogleSearch) {
+                            FilledTonalIconButton(onClick = { onGoogleSearch(shop) }) {
                                 Icon(Icons.Default.Search, contentDescription = "Search on Google")
                             }
-                            OutlinedButton(onClick = onEdit, shape = RoundedCornerShape(10.dp)) {
+                            OutlinedButton(onClick = { onEdit(shop) }, shape = RoundedCornerShape(10.dp)) {
                                 Text(if (shop.isManual) "Edit Custom" else "Save Custom")
                             }
                         }
@@ -434,4 +515,58 @@ private fun ShopCard(
             }
         }
     }
+}
+
+/**
+ * Merges shops with the same name that sit within
+ * [ShopRepository.DUPLICATE_SHOP_RADIUS_METERS] of each other (usually duplicate
+ * OpenStreetMap nodes) into one card group. Order is preserved, so the first
+ * entry is the highest-priority shop (favourite first, then nearest).
+ */
+private fun groupNearbyShops(shops: List<ShopEntity>): List<List<ShopEntity>> {
+    val groups = mutableListOf<MutableList<ShopEntity>>()
+    shops.forEach { shop ->
+        val nameKey = shop.name.trim().lowercase()
+        val existing = groups.firstOrNull { candidate ->
+            candidate.first().name.trim().lowercase() == nameKey &&
+                candidate.any { member ->
+                    ShopRepository.distanceMeters(
+                        member.latitude,
+                        member.longitude,
+                        shop.latitude,
+                        shop.longitude
+                    ) <= ShopRepository.DUPLICATE_SHOP_RADIUS_METERS
+                }
+        }
+        if (existing != null) {
+            existing.add(shop)
+        } else {
+            groups.add(mutableListOf(shop))
+        }
+    }
+    return groups
+}
+
+private fun formatDistance(meters: Float?): String? = meters?.let {
+    if (it < 1000f) "${it.roundToInt()} m away" else String.format("%.1f km away", it / 1000f)
+}
+
+private fun openShopInMap(context: Context, shop: ShopEntity) {
+    val label = Uri.encode(shop.name)
+    val geoUri = Uri.parse("geo:${shop.latitude},${shop.longitude}?q=${shop.latitude},${shop.longitude}($label)")
+    val mapIntent = Intent(Intent.ACTION_VIEW, geoUri)
+    try {
+        context.startActivity(mapIntent)
+    } catch (_: Exception) {
+        val webUri = Uri.parse(
+            "https://www.openstreetmap.org/?mlat=${shop.latitude}&mlon=${shop.longitude}#map=18/${shop.latitude}/${shop.longitude}"
+        )
+        context.startActivity(Intent(Intent.ACTION_VIEW, webUri))
+    }
+}
+
+private fun searchShopOnGoogle(context: Context, shop: ShopEntity) {
+    val query = listOf(shop.name, shop.address).filter { it.isNotBlank() }.joinToString(" ")
+    val searchUri = Uri.parse("https://www.google.com/search?q=${Uri.encode(query)}")
+    context.startActivity(Intent(Intent.ACTION_VIEW, searchUri))
 }

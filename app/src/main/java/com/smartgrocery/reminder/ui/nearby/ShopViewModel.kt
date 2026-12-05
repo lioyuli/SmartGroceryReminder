@@ -80,6 +80,15 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
     private val _userLng = MutableStateFlow<Double?>(null)
     val userLng: StateFlow<Double?> = _userLng.asStateFlow()
 
+    init {
+        // Seed the last known position so shop cards can show m/km immediately
+        // after launch, before a fresh GPS fix arrives.
+        if (prefs.lastRefreshTimeMillis > 0L) {
+            _userLat.value = prefs.lastRefreshLat
+            _userLng.value = prefs.lastRefreshLng
+        }
+    }
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 

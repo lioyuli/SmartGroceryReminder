@@ -112,6 +112,13 @@ class ShopRepository(
     }
 
     companion object {
+        /**
+         * Two shops with the same name closer than this are treated as duplicate
+         * map pins for the same place (collapsed into one card and one geofence).
+         * Real branches are almost never this close, so they stay independent.
+         */
+        const val DUPLICATE_SHOP_RADIUS_METERS = 50f
+
         private const val CACHE_MAX_AGE_MS = 24L * 60L * 60L * 1000L
         private const val MIN_MOVE_METERS = 2000f
 

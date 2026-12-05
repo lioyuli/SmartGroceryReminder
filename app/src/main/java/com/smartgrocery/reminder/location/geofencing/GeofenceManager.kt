@@ -101,10 +101,28 @@ object GeofenceManager {
                         0f
                     }
                 }
-        ).take(MAX_GEOFENCES)
+        )
+
+        // Collapse duplicate pins of the same place so one visit can't fire
+        // two notifications for the same shop name.
+        val deduped = mutableListOf<ShopEntity>()
+        sorted.forEach { shop ->
+            val isDuplicate = deduped.any { kept ->
+                kept.name.trim().equals(shop.name.trim(), ignoreCase = true) &&
+                    ShopRepository.distanceMeters(
+                        kept.latitude,
+                        kept.longitude,
+                        shop.latitude,
+                        shop.longitude
+                    ) <= ShopRepository.DUPLICATE_SHOP_RADIUS_METERS
+            }
+            if (!isDuplicate) deduped.add(shop)
+        }
+
+        val selected = deduped.take(MAX_GEOFENCES)
 
         val radius = prefs.triggerRadiusMeters.coerceIn(100f, 1000f)
-        val geofences = sorted.map { shop ->
+        val geofences = selected.map { shop ->
             Geofence.Builder()
                 .setRequestId(shop.id)
                 .setCircularRegion(shop.latitude, shop.longitude, radius)

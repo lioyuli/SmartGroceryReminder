@@ -12,6 +12,12 @@ An offline-first Android grocery list app that reminds you when you pass near a 
 - **Duplicate Reminder Prevention** — Enforces per-shop cooldowns and checks remaining unpurchased items before notifying.
 - **Material 3 Light & Dark Themes** — Supports Phone Default, Light, and Dark appearance modes.
 
+## Screenshots
+
+| Home | Lists | Nearby | Settings |
+| :---: | :---: | :---: | :---: |
+| <img src="design/screenshot/Xiaomi%2011T/Screenshot_20261205_193029.png" width="200" alt="Home screen" /> | <img src="design/screenshot/Xiaomi%2011T/Screenshot_20261205_193042.png" width="200" alt="Lists screen" /> | <img src="design/screenshot/Xiaomi%2011T/Screenshot_20261205_193047.png" width="200" alt="Nearby shops screen" /> | <img src="design/screenshot/Xiaomi%2011T/Screenshot_20261205_193053.png" width="200" alt="Settings screen" /> |
+
 ## Tech Stack
 
 - **Language:** Kotlin (`2.0.21`), Java 17 target

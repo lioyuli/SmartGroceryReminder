@@ -35,7 +35,7 @@ object OverpassShopClient : ShopDiscoverySource {
      * that identifies the app; library defaults are blocked. Keep this in sync
      * with the contact URL published in the privacy policy.
      */
-    private const val APP_USER_AGENT = "CartWayfinder/1.0 (Android; elevateha360@gmail.com)"
+    private const val APP_USER_AGENT = "CartWayfinder/1.0 (Android; https://github.com/lioyuli/SmartGroceryReminder)"
     private const val APP_HOME_URL = "https://elevateha360-ai.github.io/CartWayfinder-legal/privacy-policy.html"
 
     override suspend fun findNearbyShops(
